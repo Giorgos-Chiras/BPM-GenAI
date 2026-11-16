@@ -11,6 +11,8 @@ Find and show mistakes with explanations
 """
 
 import pm4py
+import pandas as pd
+from pathlib import Path
 from helper.get_case_data import get_case_data, get_claim_logs
 
 def validate_case(claim_logs, case_id):
@@ -65,12 +67,47 @@ def validate_case(claim_logs, case_id):
 
     return results
 
-    
-
 def validate_all_cases():
     claim_logs = get_claim_logs()
 
-    validate_case(claim_logs,81)
+    rows = []
+    for cid in range(0, 101):
+        res = validate_case(claim_logs, cid)
+        row = {
+            "case_id": f"Case_{cid}",
+            "is_valid": all(res.values()),
+            **res,
+        }
+        rows.append(row)
+
+    df_results = pd.DataFrame(rows)
+
+    # Filter out non-existent cases (like Case_0) when computing dataset stats
+    existing_df = df_results[df_results["case_exists"]]
+    mistakes_df = existing_df[~existing_df["is_valid"]]
+
+    total = len(existing_df)
+    valid_count = int(existing_df["is_valid"].sum())
+
+    stats = {
+        "total_cases": total,
+        "valid_cases": valid_count,
+        "invalid_cases": len(mistakes_df),
+        "valid_rate_%": round((valid_count / total) * 100, 2) if total else 0,
+        "wrong_order_count": int((~existing_df["order_valid"]).sum()),
+        "incomplete_count": int((~existing_df["complete"]).sum()),
+        "out_of_order_timestamps_count": int((~existing_df["timestamps_in_order"]).sum()),
+        "duplicate_timestamps_count": int((~existing_df["no_duplicate_timestamps"]).sum()),
+    }
+
+    # Save mistakes and statistics to the results folder
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+
+    mistakes_df.to_csv(results_dir / "mistakes.csv", index=False)
+    pd.DataFrame([stats]).to_csv(results_dir / "statistics.csv", index=False)
+
+    print("Statistics:", stats)
+    return mistakes_df, stats
 
 validate_all_cases()
-
