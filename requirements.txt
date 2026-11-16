@@ -1,2 +1,6 @@
 pm4py
 pandas
+fastapi
+uvicorn
+google-genai
+python-dotenv
