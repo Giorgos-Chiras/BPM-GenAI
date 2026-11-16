@@ -2,3 +2,5 @@
 cse463.egg-info
 helper/__pycache__
 1_data_cleanup/__pycache__
+__pycache__/
+.env
