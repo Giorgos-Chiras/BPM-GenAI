@@ -46,6 +46,40 @@ Once setup is complete, you can run scripts from the project root.
 python 1_data_cleanup\evaluate_data.py
 ```
 
+## Running Petri Net Discovery (Question 2)
+
+This module uses Alpha Miner, Heuristics Miner and Inductive Miner to discover and compare Petri Nets from the insurance claims event log.
+
+### Prerequisites
+
+Install Graphviz from https://graphviz.org/download/ and ensure it is added to PATH.
+
+Verify the installation:
+```powershell
+dot -V
+```
+
+The required Python packages are included in `requirements.txt`.
+
+### Execution
+
+Run from the project root:
+```powershell
+python -m 2_create_petri_nets.run_discovery
+```
+
+### Results
+
+The generated files are saved in `results/petri_nets/`:
+- Six Petri Net diagrams (PNG).
+- `model_comparison.csv` containing structural properties, soundness, fitness and precision.
+
+The three miners are evaluated using two event orderings:
+- Original CSV order.
+- Chronological order based on timestamps.
+
+The shared data loader excludes events with missing timestamps. This module does not detect or repair timestamp errors.
+
 ## Running the Digital Assistant
 
 The React application is in `3_4_digital_assistant/`, alongside `digital_assistant.py`.
@@ -79,3 +113,8 @@ Run the data-cleanup tests from the project root:
 python -m unittest discover -s 1_data_cleanup -p "test_*.py"
 ```
 
+Run the Petri Net discovery tests from the project root:
+
+```powershell
+python -m unittest discover -s 2_create_petri_nets -p "test_*.py" -v
+```
