@@ -12,7 +12,7 @@ class EvaluateDataTests(unittest.TestCase):
 
     def test_load_claim_logs(self):
         # Verify row count and expected columns
-        self.assertEqual(len(self.claim_logs), 495)
+        self.assertEqual(len(self.claim_logs), 500)
         expected_columns = {
             "case:concept:name",
             "concept:name",
@@ -125,15 +125,21 @@ class EvaluateDataTests(unittest.TestCase):
         )
 
     def test_validate_case_missing_timestamp(self):
-        # Case_28 is missing a timestamp (4 rows left instead of 5)
+        # Case_28's missing timestamp is replaced with the Unix epoch.
+        case = get_case_data(28, self.claim_logs).reset_index(drop=True)
+        self.assertEqual(
+            case.loc[1, "time:timestamp"].tz_localize(None),
+            pd.Timestamp("1970-01-01T00:00:00"),
+        )
+
         result = validate_case(self.claim_logs, 28)
         self.assertEqual(
             result,
             {
                 "case_exists": True,
-                "order_valid": False,
+                "order_valid": True,
                 "complete": False,
-                "timestamps_in_order": True,
+                "timestamps_in_order": False,
                 "no_duplicate_timestamps": True,
             },
         )

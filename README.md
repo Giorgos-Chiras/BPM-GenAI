@@ -46,6 +46,31 @@ Once setup is complete, you can run scripts from the project root.
 python 1_data_cleanup\evaluate_data.py
 ```
 
+## Running the Digital Assistant
+
+The React application is in `3_4_digital_assistant/`, alongside `digital_assistant.py`.
+With Node.js 22.12+ or 24+ and npm installed, run from the project root:
+
+```sh
+cd 3_4_digital_assistant
+npm install
+npm run dev
+```
+
+In a second terminal, activate your Python virtual environment and start the API
+from the project root. Set `API_KEY=your_openai_api_key` in the root `.env` file first:
+
+```sh
+python -m uvicorn digital_assistant:app --reload
+```
+
+This loads the FastAPI app directly from
+`3_4_digital_assistant/digital_assistant.py`. The chat sends conversation history to
+`POST /api/chat`, which returns an OpenAI response. Open <http://127.0.0.1:8000/docs>
+to try the API directly.
+
+See [the digital assistant README](3_4_digital_assistant/README.md) for all available commands.
+
 ## Running Tests
 
 Run the data-cleanup tests from the project root:
