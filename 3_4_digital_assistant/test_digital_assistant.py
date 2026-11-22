@@ -86,7 +86,7 @@ class ChatAPITests(unittest.TestCase):
         self.assertEqual([item["content"] for item in contents], [
             "What is a Petri net?", "A process model.", "Give me an example.",
         ])
-        self.assertEqual(self.generate.call_args.kwargs["model"], "gpt-6.2-astra")
+        self.assertEqual(self.generate.call_args.kwargs["model"], "gpt-6-luna")
 
     def test_invalid_messages_are_rejected_before_calling_openai(self):
         for messages in [
