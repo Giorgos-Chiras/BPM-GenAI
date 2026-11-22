@@ -5,8 +5,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import httpx
-from openai import APIStatusError
+from openai import APIConnectionError, APIStatusError
 
 from digital_assistant import app
 
@@ -56,11 +55,12 @@ class ChatAPITests(unittest.TestCase):
         client_patch = patch("digital_assistant.OpenAI")
         self.client_factory = client_patch.start()
         self.addCleanup(client_patch.stop)
-        self.csv_content = b"CaseID,Cost\nCase_1,264\n"
-        csv_patch = patch("digital_assistant.Path.read_bytes", return_value=self.csv_content)
+        self.csv_content = "CaseID,Cost\nCase_1,264\n"
+        csv_patch = patch("digital_assistant.Path.read_text", return_value=self.csv_content)
         self.read_csv = csv_patch.start()
         self.addCleanup(csv_patch.stop)
         self.generate = self.client_factory.return_value.__enter__.return_value.chat.completions.create
+        self.upstream_request = SimpleNamespace(method="POST", url="https://api.openai.com/v1/chat/completions")
         self.generate.return_value = [
             SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="An AI "))]),
             SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="answer"))]),
@@ -69,7 +69,7 @@ class ChatAPITests(unittest.TestCase):
     def request(self, messages):
         return asyncio.run(post_chat({"messages": messages}))
 
-    def test_reply_sends_only_latest_message_and_csv(self):
+    def test_reply_sends_conversation_and_csv(self):
         status, body = self.request([
             {"role": "user", "content": "What is a Petri net?"},
             {"role": "assistant", "content": "A process model."},
@@ -77,6 +77,7 @@ class ChatAPITests(unittest.TestCase):
         ])
         self.assertEqual(status, 200)
         self.assertEqual(body, {"reply": "An AI answer"})
+        self.read_csv.assert_called_once_with(encoding="utf-8-sig")
         contents = self.generate.call_args.kwargs["messages"]
         self.assertEqual(contents[0]["role"], "system")
         csv_text = contents[0]["content"]
@@ -105,11 +106,11 @@ class ChatAPITests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             status, body = self.request([{"role": "user", "content": "Hello"}])
         self.assertEqual(status, 503)
-        self.assertIn("OPENAI_API_KEY", body["detail"])
+        self.assertEqual(body["detail"], "Set API_KEY in the project root .env file.")
         self.client_factory.assert_not_called()
 
     def test_quota_error_does_not_expose_upstream_details(self):
-        response = httpx.Response(429, request=httpx.Request("POST", "https://api.openai.com"))
+        response = SimpleNamespace(status_code=429, request=self.upstream_request, headers={})
         self.generate.side_effect = APIStatusError("private detail", response=response, body=None)
         status, body = self.request([{"role": "user", "content": "Hello"}])
         self.assertEqual(status, 429)
@@ -123,7 +124,7 @@ class ChatAPITests(unittest.TestCase):
         self.client_factory.assert_not_called()
 
     def test_provider_error_does_not_expose_upstream_details(self):
-        response = httpx.Response(403, request=httpx.Request("POST", "https://api.openai.com"))
+        response = SimpleNamespace(status_code=403, request=self.upstream_request, headers={})
         self.generate.side_effect = APIStatusError("private detail", response=response, body=None)
         status, body = self.request([{"role": "user", "content": "Hello"}])
         self.assertEqual(status, 502)
@@ -140,7 +141,7 @@ class ChatAPITests(unittest.TestCase):
     def test_empty_reply_returns_error(self):
         for text in ("", "   "):
             with self.subTest(text=text):
-                self.generate.return_value = [] if text is None else [
+                self.generate.return_value = [
                     SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=text))]),
                 ]
                 status, _ = self.request([{"role": "user", "content": "Hello"}])

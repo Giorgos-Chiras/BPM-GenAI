@@ -50,11 +50,11 @@ def chat(request: ChatRequest) -> ChatReply:
 
     api_key = os.getenv("API_KEY")
     if not api_key:
-        raise HTTPException(status_code=503, detail="Set OPENAI_API_KEY in the project root .env file.")
+        raise HTTPException(status_code=503, detail="Set API_KEY in the project root .env file.")
 
     try:
-        csv_content = CLAIMS_CSV.read_bytes()
-    except OSError:
+        csv_content = CLAIMS_CSV.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError):
         raise HTTPException(status_code=503, detail="The claims CSV could not be loaded.") from None
 
     messages = [
@@ -97,7 +97,7 @@ def chat(request: ChatRequest) -> ChatReply:
         logger.warning("OpenAI request failed (%s)", type(error).__name__)
         raise HTTPException(status_code=502, detail="Could not reach the AI service. Please try again.") from None
 
-    reply = response.output_text.strip()
+    reply = "".join(reply_parts).strip()
     if not reply:
         raise HTTPException(status_code=502, detail="The AI service returned no text. Please try another message.")
     return ChatReply(reply=reply)
