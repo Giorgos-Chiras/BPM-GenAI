@@ -33,15 +33,15 @@ python -m pip install -r requirements.txt
 python -m uvicorn digital_assistant:app --app-dir 3_4_digital_assistant --reload
 ```
 
-Set your Gemini key in `.env` at the project root before starting the API:
+Set your OpenAI key in `.env` at the project root before starting the API:
 
 ```dotenv
-API_KEY=your_gemini_api_key
+API_KEY=your_openai_api_key
 ```
 
 This loads the app directly from `digital_assistant.py`. The API provides
 `POST /api/chat`; interactive documentation is available at
-<http://127.0.0.1:8000/docs>. It makes a Gemini request only when a message is sent.
+<http://127.0.0.1:8000/docs>. It makes an OpenAI request only when a message is sent.
 The key stays on the Python server.
 
 The Vite development and preview servers forward `/api` requests to
@@ -60,10 +60,10 @@ and LaTeX math: `$\rightarrow$` for inline math or `$$...$$` for display math.
 User messages remain plain text; copying a reply preserves its original Markdown.
 
 Messages and earlier replies in the current conversation are sent to the Python
-API, which calls `gemini-3.5-flash` and returns the answer. The current conversation
+API, which calls `gpt-6.2-astra` and returns the answer. The current conversation
 resets when the page is refreshed. Errors appear above the composer; **Retry**
 resends the existing conversation without adding the same user message twice.
-Stopping a request in the browser does not guarantee that Gemini stops processing it.
+Stopping a request in the browser does not guarantee that OpenAI stops processing it.
 
 ## API tests
 
@@ -73,4 +73,4 @@ From the project root, run:
 python -m unittest discover -s 3_4_digital_assistant -p "test_*.py"
 ```
 
-These tests replace the Gemini client and do not make external API requests.
+These tests replace the OpenAI client and do not make external API requests.

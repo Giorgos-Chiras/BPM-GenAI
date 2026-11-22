@@ -58,15 +58,15 @@ npm run dev
 ```
 
 In a second terminal, activate your Python virtual environment and start the API
-from the project root. Set `API_KEY=your_gemini_api_key` in the root `.env` file first:
+from the project root. Set `API_KEY=your_openai_api_key` in the root `.env` file first:
 
 ```sh
-python -m uvicorn digital_assistant:app --app-dir 3_4_digital_assistant --reload
+python -m uvicorn digital_assistant:app --reload
 ```
 
 This loads the FastAPI app directly from
 `3_4_digital_assistant/digital_assistant.py`. The chat sends conversation history to
-`POST /api/chat`, which returns a Gemini response. Open <http://127.0.0.1:8000/docs>
+`POST /api/chat`, which returns an OpenAI response. Open <http://127.0.0.1:8000/docs>
 to try the API directly.
 
 See [the digital assistant README](3_4_digital_assistant/README.md) for all available commands.
