@@ -60,7 +60,7 @@ and LaTeX math: `$\rightarrow$` for inline math or `$$...$$` for display math.
 User messages remain plain text; copying a reply preserves its original Markdown.
 
 Messages and earlier replies in the current conversation are sent to the Python
-API, which calls `gpt-6.2-astra` and returns the answer. The current conversation
+API, which calls `gpt-6-luna` and returns the answer. The current conversation
 resets when the page is refreshed. Errors appear above the composer; **Retry**
 resends the existing conversation without adding the same user message twice.
 Stopping a request in the browser does not guarantee that OpenAI stops processing it.
