@@ -109,7 +109,7 @@ function App() {
     const timeout = window.setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, 90000)
+    }, 900000)
 
     try {
       const response = await fetch('/api/chat', {
@@ -176,7 +176,7 @@ function App() {
           <h1>BPM-GenAI <span>Assistant</span></h1>
         </div>
         <div className="header-actions">
-          <span className="model-badge"><span />Gemini</span>
+          <span className="model-badge"><span />OpenAI</span>
           <button className="new-chat" type="button" onClick={newChat}>
             <Icon name="compose" />
             <span>New Chat</span>

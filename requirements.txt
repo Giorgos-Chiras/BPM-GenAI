@@ -2,5 +2,5 @@ pm4py
 pandas
 fastapi
 uvicorn
-google-genai
+openai>=3.55.0
 python-dotenv
