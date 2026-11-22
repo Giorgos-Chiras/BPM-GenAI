@@ -44,8 +44,10 @@ def validate_case(claim_logs, case_id):
 
     order_valid = trace_order == expected_order
 
-    #Check that nothing is missing, all activities exist with their tiemstamp
-    complete = len(trace_order) == 5
+    # Check that all activities exist and none use the missing-timestamp sentinel.
+    missing = pd.Timestamp("1970-01-01", tz=case["time:timestamp"].dt.tz)
+    has_missing_timestamp = case["time:timestamp"].eq(missing).any()
+    complete = len(trace_order) == 5 and not has_missing_timestamp
 
     #Check that the timestamps are in order and no duplicates (2 activiteis cant happen at exactly the same time)
     timestamps_in_order = bool(

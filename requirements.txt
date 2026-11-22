@@ -2,7 +2,7 @@ pm4py
 pandas
 fastapi
 uvicorn
-google-genai
+openai
 python-dotenv
 graphviz
 pulp[cbc]
