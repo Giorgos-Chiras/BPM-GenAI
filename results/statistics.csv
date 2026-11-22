@@ -1,2 +1,2 @@
 total_cases,valid_cases,invalid_cases,valid_rate_%,wrong_order_count,incomplete_count,out_of_order_timestamps_count,duplicate_timestamps_count
-100,83,17,83.0,12,5,5,0
+100,83,17,83.0,7,5,9,0
