@@ -1,0 +1,88 @@
+{
+  "experiment": "Controlled timestamp masking on originally unaffected insurance claims",
+  "seed": 42,
+  "originally_unaffected_cases": 85,
+  "evaluated_cases": 30,
+  "evaluation_events": 425,
+  "training_cases_per_approach": 55,
+  "notes": [
+    "Both approaches use the same damaged dataset and the same 30 held-out cases.",
+    "Each evaluated case has one injected error and is excluded from training by the correction scripts.",
+    "Timestamp errors are measured against the original known timestamps, not against the 15 real damaged values.",
+    "MSE is measured in squared minutes; these metrics do not evaluate the LLMs."
+  ],
+  "metrics": [
+    {
+      "approach": "statistical",
+      "issue_type": "overall",
+      "count": 30,
+      "mae_minutes": 15.5889,
+      "mse_minutes_squared": 350.0372,
+      "rmse_minutes": 18.7093,
+      "detection_accuracy": 1.0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "detection_f1": 1.0
+    },
+    {
+      "approach": "statistical",
+      "issue_type": "missing",
+      "count": 10,
+      "mae_minutes": 16.7967,
+      "mse_minutes_squared": 366.5163,
+      "rmse_minutes": 19.1446
+    },
+    {
+      "approach": "statistical",
+      "issue_type": "truncated",
+      "count": 10,
+      "mae_minutes": 19.97,
+      "mse_minutes_squared": 511.4939,
+      "rmse_minutes": 22.6162
+    },
+    {
+      "approach": "statistical",
+      "issue_type": "out_of_order",
+      "count": 10,
+      "mae_minutes": 10.0,
+      "mse_minutes_squared": 172.1013,
+      "rmse_minutes": 13.1187
+    },
+    {
+      "approach": "ml",
+      "issue_type": "overall",
+      "count": 30,
+      "mae_minutes": 18.355,
+      "mse_minutes_squared": 472.2202,
+      "rmse_minutes": 21.7306,
+      "detection_accuracy": 1.0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "detection_f1": 1.0
+    },
+    {
+      "approach": "ml",
+      "issue_type": "missing",
+      "count": 10,
+      "mae_minutes": 20.1183,
+      "mse_minutes_squared": 610.1556,
+      "rmse_minutes": 24.7013
+    },
+    {
+      "approach": "ml",
+      "issue_type": "truncated",
+      "count": 10,
+      "mae_minutes": 20.7533,
+      "mse_minutes_squared": 562.9067,
+      "rmse_minutes": 23.7257
+    },
+    {
+      "approach": "ml",
+      "issue_type": "out_of_order",
+      "count": 10,
+      "mae_minutes": 14.1933,
+      "mse_minutes_squared": 243.5983,
+      "rmse_minutes": 15.6076
+    }
+  ]
+}

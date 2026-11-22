@@ -1,0 +1,9 @@
+approach,issue_type,count,mae_minutes,mse_minutes_squared,rmse_minutes,detection_accuracy,detection_precision,detection_recall,detection_f1
+statistical,overall,30,15.5889,350.0372,18.7093,1.0,1.0,1.0,1.0
+statistical,missing,10,16.7967,366.5163,19.1446,,,,
+statistical,truncated,10,19.97,511.4939,22.6162,,,,
+statistical,out_of_order,10,10.0,172.1013,13.1187,,,,
+ml,overall,30,18.355,472.2202,21.7306,1.0,1.0,1.0,1.0
+ml,missing,10,20.1183,610.1556,24.7013,,,,
+ml,truncated,10,20.7533,562.9067,23.7257,,,,
+ml,out_of_order,10,14.1933,243.5983,15.6076,,,,

@@ -1,0 +1,6 @@
+model,cases,mae_minutes,rmse_minutes
+Gradient Boosting,275,17.884,22.371
+Ridge (activities),275,18.019,21.973
+Ridge (all features),275,18.092,22.389
+Random Forest,275,18.165,22.579
+Median by activity,275,18.819,22.491
