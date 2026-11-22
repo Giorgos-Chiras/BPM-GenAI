@@ -19,7 +19,10 @@ from fastapi import FastAPI, HTTPException
 from openai import APIConnectionError, APIStatusError, OpenAI
 from pydantic import BaseModel, ConfigDict, Field
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CLAIMS_CSV = PROJECT_ROOT / "data" / "insurance_claims_log.csv"
+
+load_dotenv(PROJECT_ROOT / ".env")
 logger = logging.getLogger(__name__)
 app = FastAPI()
 
@@ -40,18 +43,18 @@ class ChatReply(BaseModel):
 
 
 @app.post("/api/chat", response_model=ChatReply)
-def chat(request: ChatRequest):
-    if request.messages[-1].role != "user":
+def chat(request: ChatRequest) -> ChatReply:
+    question = request.messages[-1]
+    if question.role != "user":
         raise HTTPException(status_code=422, detail="The last message must be from the user.")
 
     api_key = os.getenv("API_KEY")
     if not api_key:
-        raise HTTPException(status_code=503, detail="Set API_KEY in the project root .env file.")
+        raise HTTPException(status_code=503, detail="Set OPENAI_API_KEY in the project root .env file.")
 
-    csv_path = Path(__file__).resolve().parents[1] / "data" / "insurance_claims_log.csv"
     try:
-        csv_content = csv_path.read_text(encoding="utf-8-sig")
-    except (OSError, UnicodeError):
+        csv_content = CLAIMS_CSV.read_bytes()
+    except OSError:
         raise HTTPException(status_code=503, detail="The claims CSV could not be loaded.") from None
 
     messages = [
@@ -94,7 +97,7 @@ def chat(request: ChatRequest):
         logger.warning("OpenAI request failed (%s)", type(error).__name__)
         raise HTTPException(status_code=502, detail="Could not reach the AI service. Please try again.") from None
 
-    reply = "".join(reply_parts).strip()
+    reply = response.output_text.strip()
     if not reply:
         raise HTTPException(status_code=502, detail="The AI service returned no text. Please try another message.")
     return ChatReply(reply=reply)
