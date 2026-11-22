@@ -1,7 +1,10 @@
 import unittest
 from importlib import import_module
 
-from helper.get_case_data import get_claim_logs
+q2_full_log = import_module("2_create_petri_nets.q2_full_log")
+load_q2_log = q2_full_log.load_q2_log
+sort_by_known_timestamps = q2_full_log.sort_by_known_timestamps
+to_ordered_event_log = q2_full_log.to_ordered_event_log
 
 
 # The folder name starts with a number, so the modules are imported by name.
@@ -13,10 +16,11 @@ inductive_miner = import_module("2_create_petri_nets.inductive_miner_petri_net")
 class PetriNetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.log = get_claim_logs()
+        cls.log = load_q2_log()
+        cls.event_log = to_ordered_event_log(cls.log)
 
     def check_miner(self, miner):
-        net, initial_marking, final_marking = miner(self.log)
+        net, initial_marking, final_marking = miner(self.event_log)
         self.assertGreater(len(net.places), 0)
         self.assertGreater(len(net.transitions), 0)
         self.assertGreater(len(net.arcs), 0)
@@ -36,7 +40,7 @@ class PetriNetTests(unittest.TestCase):
         self.check_miner(inductive_miner)
 
     def test_timestamp_order(self):
-        sorted_log = self.log.sort_values(["case:concept:name", "time:timestamp"], kind="stable")
+        sorted_log = sort_by_known_timestamps(self.log)
 
         self.assertEqual(len(sorted_log), len(self.log))
         self.assertEqual(set(sorted_log["csv_order"]), set(self.log["csv_order"]))

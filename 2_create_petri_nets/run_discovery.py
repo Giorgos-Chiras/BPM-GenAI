@@ -5,19 +5,19 @@ import pandas as pd
 import pm4py
 from pm4py.algo.analysis.woflan import algorithm as woflan
 
-from helper.get_case_data import get_claim_logs
+from .q2_full_log import load_q2_log, sort_by_known_timestamps, to_ordered_event_log
 from .a_miner_petri_net import discover_alpha_petri_net
 from .heuristic_miner_petri_net import discover_heuristics_petri_net
 from .inductive_miner_petri_net import discover_inductive_petri_net
 
 
 def main():
-    log = get_claim_logs()
+    log = load_q2_log()
 
     # Compare the original event order with the timestamp order
     logs = {
         "original": log,
-        "timestamp_order": log.sort_values(["case:concept:name", "time:timestamp"], kind="stable")
+        "timestamp_order": sort_by_known_timestamps(log)
     }
 
     miners = {
@@ -31,8 +31,10 @@ def main():
 
     results = []
 
-    for log_name, current_log in logs.items():
+    for log_name, current_df in logs.items():
+        current_log = to_ordered_event_log(current_df)
         print("\nDataset:", log_name)
+        print("Cases:", len(current_log), "Events:", sum(len(trace) for trace in current_log))
 
         for name, miner in miners.items():
             net, initial_marking, final_marking = miner(current_log)
