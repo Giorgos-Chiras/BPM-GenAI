@@ -8,6 +8,7 @@ import pandas as pd
 def get_claim_logs():
     data_path = Path(__file__).resolve().parents[1] / "data" / "insurance_claims_log.csv"
     claim_logs = pd.read_csv(data_path)
+    claim_logs["Timestamp"] = claim_logs["Timestamp"].fillna("1970-01-01T00:00:00")
 
     # Save the exact CSV row order BEFORE pm4py touches it as it alters it
     claim_logs["csv_order"] = range(len(claim_logs))
