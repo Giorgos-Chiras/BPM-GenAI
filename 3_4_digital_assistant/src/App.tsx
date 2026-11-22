@@ -109,7 +109,7 @@ function App() {
     const timeout = window.setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, 90000)
+    }, 900000)
 
     try {
       const response = await fetch('/api/chat', {

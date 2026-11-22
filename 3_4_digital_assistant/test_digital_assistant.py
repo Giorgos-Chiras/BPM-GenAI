@@ -56,7 +56,8 @@ class ChatAPITests(unittest.TestCase):
         client_patch = patch("digital_assistant.OpenAI")
         self.client_factory = client_patch.start()
         self.addCleanup(client_patch.stop)
-        csv_patch = patch("digital_assistant.Path.read_text", return_value="CaseID,Cost\nCase_1,264\n")
+        self.csv_content = b"CaseID,Cost\nCase_1,264\n"
+        csv_patch = patch("digital_assistant.Path.read_bytes", return_value=self.csv_content)
         self.read_csv = csv_patch.start()
         self.addCleanup(csv_patch.stop)
         self.generate = self.client_factory.return_value.__enter__.return_value.chat.completions.create
@@ -68,7 +69,7 @@ class ChatAPITests(unittest.TestCase):
     def request(self, messages):
         return asyncio.run(post_chat({"messages": messages}))
 
-    def test_reply_includes_conversation_context(self):
+    def test_reply_sends_only_latest_message_and_csv(self):
         status, body = self.request([
             {"role": "user", "content": "What is a Petri net?"},
             {"role": "assistant", "content": "A process model."},
@@ -104,7 +105,7 @@ class ChatAPITests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             status, body = self.request([{"role": "user", "content": "Hello"}])
         self.assertEqual(status, 503)
-        self.assertIn("API_KEY", body["detail"])
+        self.assertIn("OPENAI_API_KEY", body["detail"])
         self.client_factory.assert_not_called()
 
     def test_quota_error_does_not_expose_upstream_details(self):
@@ -129,13 +130,15 @@ class ChatAPITests(unittest.TestCase):
         self.assertNotIn("private detail", body["detail"])
 
     def test_connection_error_returns_retryable_error(self):
-        self.generate.side_effect = ConnectionError("private detail")
+        self.generate.side_effect = APIConnectionError(
+            message="private detail", request=self.upstream_request,
+        )
         status, body = self.request([{"role": "user", "content": "Hello"}])
         self.assertEqual(status, 502)
         self.assertNotIn("private detail", body["detail"])
 
     def test_empty_reply_returns_error(self):
-        for text in (None, "   "):
+        for text in ("", "   "):
             with self.subTest(text=text):
                 self.generate.return_value = [] if text is None else [
                     SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=text))]),

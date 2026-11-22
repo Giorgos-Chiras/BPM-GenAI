@@ -1,0 +1,7 @@
+Dataset,Algorithm,Places,Transitions,Arcs,Sound,Fitness,Precision
+original,Alpha,7,5,12,True,1.0,1.0
+original,Heuristics,8,5,14,True,0.991,1.0
+original,Inductive,7,5,12,True,1.0,1.0
+timestamp_order,Alpha,7,5,12,True,1.0,1.0
+timestamp_order,Heuristics,8,5,14,True,0.985,1.0
+timestamp_order,Inductive,7,5,12,True,1.0,1.0
