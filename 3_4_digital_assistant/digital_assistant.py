@@ -76,7 +76,7 @@ def chat(request: ChatRequest):
     try:
         with OpenAI(api_key=api_key, timeout=60) as client:
             stream = client.chat.completions.create(
-                model="gpt-6.2-astra",
+                model="gpt-6-luna",
                 messages=messages,
                 stream=True,
             )
