@@ -10,10 +10,24 @@ import './App.css'
 type ChatMode = 'general' | 'corrections'
 type Provider = 'openai' | 'claude'
 
+type Visualization =
+  | { kind: 'bar'; title: string; unit: string; points: { label: string; value: number }[] }
+  | { kind: 'table'; title: string; headers: string[]; rows: string[][] }
+
+type DownloadAttachment = {
+  file_id: string
+  filename: string
+  download_url: string
+  content_type: string
+  bytes: number
+}
+
 type Message = {
   id: string
   role: 'user' | 'assistant'
   content: string
+  visualizations?: Visualization[]
+  attachments?: DownloadAttachment[]
 }
 
 type IconName = 'compose' | 'arrow' | 'sparkles' | 'activity' | 'arrowUpRight' | 'copy' | 'check'
@@ -33,6 +47,53 @@ function Icon({ name }: { name: IconName }) {
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {icons[name]}
     </svg>
+  )
+}
+
+function DataVisualization({ visual }: { visual: Visualization }) {
+  const [visibleRows, setVisibleRows] = useState(20)
+  if (visual.kind === 'table') {
+    const shown = Math.min(visibleRows, visual.rows.length)
+    return (
+      <div className="data-visualization">
+        <h3>{visual.title}</h3>
+        <div className="data-table-wrap">
+          <table>
+            <thead><tr>{visual.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead>
+            <tbody>{visual.rows.slice(0, shown).map((row, index) => (
+              <tr key={index}>{row.map((value, column) => <td key={column}>{value}</td>)}</tr>
+            ))}</tbody>
+          </table>
+          {visual.rows.length === 0 && <p>No matching records.</p>}
+        </div>
+        {visual.rows.length > 20 && (
+          <div className="data-table-footer">
+            <span>Showing {shown} of {visual.rows.length} results</span>
+            {shown < visual.rows.length && (
+              <button type="button" className="data-table-more" onClick={() => setVisibleRows((n) => n + 20)}>
+                Show {Math.min(20, visual.rows.length - shown)} more
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
+  const max = Math.max(1, ...visual.points.map((point) => point.value))
+  return (
+    <div className="data-visualization" role="img" aria-label={visual.title}>
+      <h3>{visual.title}</h3>
+      <div className="data-bars">
+        {visual.points.map((point) => (
+          <div className="data-bar-row" key={point.label}>
+            <span className="data-bar-label">{point.label}</span>
+            <div className="data-bar-track"><div className="data-bar-fill" style={{ width: `${Math.max(0, Math.min(100, point.value / max * 100))}%` }} /></div>
+            <span className="data-bar-number">{point.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+          </div>
+        ))}
+      </div>
+      <p className="data-bar-unit">{visual.unit} · calculated from source CSV</p>
+    </div>
   )
 }
 
@@ -69,8 +130,9 @@ function CopyButton({ content }: { content: string }) {
 const suggestedQuestions: Record<ChatMode, string[]> = {
   general: [
     'Summarize the activities in Case_5.',
+    'Show the events per user as a bar chart.',
     'How many claims are in the dataset?',
-    'Show the events handled by User_A.',
+    'Show claims involving User_A with total Cost above 500 as a table.',
     'Which activities have the longest average waiting times?',
   ],
   corrections: [
@@ -78,6 +140,8 @@ const suggestedQuestions: Record<ChatMode, string[]> = {
     'Correct Case_5 using Statistical Analysis.',
     'Correct Case_5 using Random Forest.',
     'Compare both correction methods for Case_5.',
+    'Validate the Random Forest correction.',
+    'Export the corrected Random Forest log as XES.',
   ],
 }
 
@@ -158,7 +222,7 @@ function App() {
         }),
         signal: controller.signal,
       })
-      const data: { reply?: unknown; detail?: unknown } | null = await response.json().catch(() => null)
+      const data: { reply?: unknown; detail?: unknown; visualizations?: Visualization[]; attachments?: DownloadAttachment[] } | null = await response.json().catch(() => null)
 
       if (!response.ok) {
         throw new Error(typeof data?.detail === 'string' ? data.detail : 'Could not get a reply. Please try again.')
@@ -168,7 +232,7 @@ function App() {
       }
       if (activeRequest.current !== controller) return
 
-      const reply: Message = { id: crypto.randomUUID(), role: 'assistant', content: data.reply }
+      const reply: Message = { id: crypto.randomUUID(), role: 'assistant', content: data.reply, visualizations: data.visualizations, attachments: data.attachments }
       setMessages([...conversation, reply])
     } catch (error) {
       if (activeRequest.current !== controller) return
@@ -291,6 +355,17 @@ function App() {
                       </Markdown>
                     ) : message.content}
                   </div>
+                  {message.role === 'assistant' && message.visualizations?.map((visual, index) => (
+                    <DataVisualization key={`${visual.title}-${index}`} visual={visual} />
+                  ))}
+                  {message.role === 'assistant' && message.attachments?.filter((file) =>
+                    /^\/api\/q5\/download\/[a-z_]+$/.test(file.download_url)
+                  ).map((file) => (
+                    <a className="download-attachment" key={file.file_id} href={file.download_url} download={file.filename}>
+                      <span className="download-attachment-name">{file.filename}</span>
+                      <span className="download-attachment-action">Download · {(file.bytes / 1024).toFixed(1)} KB ↓</span>
+                    </a>
+                  ))}
                   {message.role === 'assistant' && <CopyButton content={message.content} />}
                 </div>
               </article>

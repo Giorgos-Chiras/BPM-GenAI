@@ -1,5 +1,3 @@
-"""Serve Questions 3–5 through the existing FastAPI application."""
-
 import sys
 from pathlib import Path
 
@@ -8,6 +6,8 @@ if str(q5_directory) not in sys.path:
     sys.path.insert(0, str(q5_directory))
 
 from digital_assistant import app
-from q5_app import q5_chat
+from q5_app import q5_chat, q5_download
 
 app.add_api_route("/api/q5/chat", q5_chat, methods=["POST"])
+
+app.add_api_route("/api/q5/download/{file_id}", q5_download, methods=["GET"])

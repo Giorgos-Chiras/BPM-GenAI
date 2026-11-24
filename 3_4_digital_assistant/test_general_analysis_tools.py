@@ -50,6 +50,51 @@ class GeneralAnalysisToolTests(unittest.TestCase):
                          {"case_id": "Case_76", "total_cost": "1965"})
         self.assertIsNone(result["currency"])
 
+
+    def test_case_trace_contains_real_data_and_anomaly_warning(self):
+        result = execute_tool("get_case_trace", '{"case_id":"Case_5"}', CSV_PATH)
+        self.assertEqual(result["event_count"], 5)
+        self.assertEqual(result["events"][3]["activity"], "Approve Claim")
+        self.assertEqual(result["events"][3]["interval_status"], "out_of_order")
+        self.assertTrue(result["has_unusable_intervals"])
+        self.assertIsNone(result["events"][3]["minutes_since_previous"])
+        self.assertEqual(result["events"][4]["interval_status"], "adjacent_to_invalid_record")
+        self.assertIsNone(result["events"][4]["minutes_since_previous"])
+        self.assertEqual(result["possible_delays"], [])
+        self.assertIsNone(result["currency"])
+
+    def test_case_trace_valid_reference(self):
+        result = execute_tool("get_case_trace", '{"case_id":"Case_88"}', CSV_PATH)
+        self.assertEqual(result["event_count"], 5)
+        self.assertFalse(result["has_unusable_intervals"])
+        self.assertTrue(all(event["cost"] for event in result["events"]))
+        self.assertTrue(result["first_to_last_elapsed_minutes"] > 0)
+
+    def test_claims_filter_returns_all_matches_and_excludes_unknown_users(self):
+        empty = execute_tool("get_claims_by_user_and_cost", '{"user":"User_42","min_total_cost":500}', CSV_PATH)
+        self.assertEqual(empty["matching_case_count"], 0)
+        real = execute_tool("get_claims_by_user_and_cost", '{"user":"User_A","min_total_cost":500}', CSV_PATH)
+        self.assertGreater(real["matching_case_count"], 0)
+        self.assertTrue(all(float(case["total_case_cost"]) > 500 for case in real["cases"]))
+        self.assertEqual(real["matching_case_count"], 61)
+        self.assertEqual(len(real["cases"]), 61)
+        self.assertFalse(real["results_truncated"])
+        self.assertEqual(real["cases"][0]["case_id"], "Case_1")
+        self.assertEqual(real["cases"][-1]["case_id"], "Case_100")
+        from general_analysis_tools import make_visualization
+        visual = make_visualization("get_claims_by_user_and_cost", real, "table")
+        self.assertEqual(len(visual["rows"]), 61)
+
+    def test_chart_and_table_use_real_tool_output(self):
+        from general_analysis_tools import make_visualization
+        counts = execute_tool("get_user_event_counts", "{}", CSV_PATH)
+        chart = make_visualization("get_user_event_counts", counts, "chart")
+        self.assertEqual(chart["points"][0], {"label": "User_D", "value": 112})
+        cases = execute_tool("get_case_trace", '{"case_id":"Case_5"}', CSV_PATH)
+        table = make_visualization("get_case_trace", cases, "table")
+        self.assertEqual(len(table["rows"]), 5)
+        self.assertIsNone(make_visualization("get_case_trace", cases, "chart"))
+
     def test_rejects_unapproved_tools_and_parameters(self):
         for name, args in [
             ("eval_python", '{}'),
@@ -58,6 +103,8 @@ class GeneralAnalysisToolTests(unittest.TestCase):
             ("get_case_duration_ranking", '{"limit":21}'),
             ("get_case_duration_ranking", '[]'),
             ("get_cost_statistics", '{"limit":2.5}'),
+            ("get_case_trace", '{"case_id":"../secret"}'),
+            ("get_claims_by_user_and_cost", '{"user":"User_A","min_total_cost":true}'),
             ("get_cost_statistics", '{oops}'),
         ]:
             with self.subTest(name=name, args=args):
@@ -71,6 +118,8 @@ class GeneralAnalysisToolTests(unittest.TestCase):
             "get_activity_elapsed_averages", "get_cost_statistics",
         ):
             execute_tool(name, "{}", CSV_PATH)
+        execute_tool("get_case_trace", '{"case_id":"Case_5"}', CSV_PATH)
+        execute_tool("get_claims_by_user_and_cost", '{"user":"User_A"}', CSV_PATH)
         self.assertEqual(hashlib.sha256(CSV_PATH.read_bytes()).hexdigest(), original)
 
     def test_missing_and_negative_intervals_are_excluded(self):

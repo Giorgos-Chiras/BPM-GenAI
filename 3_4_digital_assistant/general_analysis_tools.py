@@ -18,6 +18,44 @@ TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
+            "name": "get_case_trace",
+            "description": (
+                "Retrieve a specific insurance-claim trace in original CSV activity order for "
+                "Q4 narration and process enhancement. Includes timestamps, users, costs, "
+                "observed inter-event gaps and cautious possible-delay comparisons. "
+                "Never infer the cause of a delay."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {"case_id": {"type": "string", "description": "Example: Case_5"}},
+                "required": ["case_id"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_claims_by_user_and_cost",
+            "description": (
+                "Find claims that include at least one event assigned to the specified user, "
+                "with total claim Cost strictly above min_total_cost. Returns all "
+                "matching cases in this 100-case dataset. Currency is unspecified."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "user": {"type": "string", "description": "Example: User_A"},
+                    "min_total_cost": {"type": "number", "minimum": 0},
+                },
+                "required": ["user"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "get_user_event_counts",
             "description": "Count events per employee/user in the original CSV; returns exact counts and the largest count.",
             "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -229,12 +267,199 @@ def get_cost_statistics(rows: list[dict[str, str]], limit: int = 3) -> dict:
     }
 
 
+
+def get_case_trace(rows: list[dict[str, str]], case_id: str) -> dict:
+    if not re.fullmatch(r"Case_[0-9]{1,5}", case_id):
+        raise AnalysisInputError("case_id must look like Case_5.")
+    events = _cases(rows).get(case_id)
+    if events is None:
+        raise AnalysisInputError(f"Unknown case: {case_id}")
+
+    trace = []
+    total_cost = Decimal(0)
+    unusual = []
+    parsed_times = [_timestamp(event["Timestamp"]) for event in events]
+    invalid_positions = {
+        index for index, timestamp in enumerate(parsed_times)
+        if timestamp is None or (
+            index > 0 and parsed_times[index - 1] is not None
+            and timestamp < parsed_times[index - 1]
+        )
+    }
+    averages = {
+        item["activity"]: item["mean_elapsed_minutes"]
+        for item in get_activity_elapsed_averages(rows)["activity_averages"]
+    }
+    for position, event in enumerate(events, start=1):
+        try:
+            cost = Decimal(event["Cost"])
+        except (InvalidOperation, TypeError, ValueError) as error:
+            raise AnalysisInputError("The CSV contains an invalid Cost value.") from error
+        if not cost.is_finite():
+            raise AnalysisInputError("The CSV contains a non-finite Cost value.")
+        total_cost += cost
+
+        gap = None
+        status = "first_event"
+        if position > 1:
+            previous = parsed_times[position - 2]
+            current = parsed_times[position - 1]
+            if previous is None or current is None:
+                status = "unusable_timestamp"
+            elif current < previous:
+                status = "out_of_order"
+            elif position - 2 in invalid_positions:
+                status = "adjacent_to_invalid_record"
+            else:
+                status = "valid"
+                gap = round((current - previous).total_seconds() / 60, 2)
+                baseline = averages.get(event["Activity"])
+                if baseline and gap >= 1.5 * baseline:
+                    unusual.append({
+                        "from_activity": events[position - 2]["Activity"],
+                        "to_activity": event["Activity"],
+                        "elapsed_minutes": gap,
+                        "dataset_mean_minutes": baseline,
+                        "note": "Longer than 1.5 times the valid recorded mean; possible delay, not a proven bottleneck.",
+                    })
+        trace.append({
+            "position": position,
+            "activity": event["Activity"],
+            "user": event["User"],
+            "recorded_timestamp": event["Timestamp"],
+            "cost": str(cost),
+            "minutes_since_previous": gap,
+            "interval_status": status,
+        })
+
+    first, last = _timestamp(events[0]["Timestamp"]), _timestamp(events[-1]["Timestamp"])
+    return {
+        "case_id": case_id,
+        "events": trace,
+        "event_count": len(events),
+        "total_recorded_cost": str(total_cost),
+        "currency": None,
+        "first_to_last_elapsed_minutes": (
+            round((last - first).total_seconds() / 60, 2)
+            if first and last and last >= first else None
+        ),
+        "possible_delays": unusual,
+        "has_unusable_intervals": any(
+            event["interval_status"] in (
+                "unusable_timestamp", "out_of_order", "adjacent_to_invalid_record"
+            ) for event in trace
+        ),
+        "limitations": (
+            "Original CSV records only; intervals are elapsed time, not necessarily active work. "
+            "Anomalies are not repaired here. Long gaps alone do not prove a bottleneck or its cause. "
+            "Cost currency and business meaning are unspecified."
+        ),
+    }
+
+
+def get_claims_by_user_and_cost(
+    rows: list[dict[str, str]], user: str, min_total_cost: int | float = 0
+) -> dict:
+    if not re.fullmatch(r"User_[A-Za-z0-9]{1,20}", user):
+        raise AnalysisInputError("user must look like User_A.")
+    if (type(min_total_cost) not in (int, float) or
+            not 0 <= min_total_cost <= 1_000_000_000):
+        raise AnalysisInputError("min_total_cost must be a finite nonnegative number.")
+    threshold = Decimal(str(min_total_cost))
+    matches = []
+    for case_id, events in _cases(rows).items():
+        if not any(event["User"] == user for event in events):
+            continue
+        try:
+            total = sum((Decimal(event["Cost"]) for event in events), Decimal(0))
+        except (InvalidOperation, ValueError, TypeError) as error:
+            raise AnalysisInputError("The CSV contains an invalid Cost value.") from error
+        if not total.is_finite():
+            raise AnalysisInputError("The CSV contains a non-finite Cost value.")
+        if total > threshold:
+            matches.append({"case_id": case_id, "total_case_cost": str(total)})
+    matches.sort(key=lambda item: _case_number(item["case_id"]))
+    return {
+        "user": user,
+        "min_total_cost_exclusive": str(threshold),
+        "matching_case_count": len(matches),
+        "cases": matches,
+        "results_truncated": False,
+        "currency": None,
+        "criteria": "User appears in at least one event; total Cost summed across ALL events in the case.",
+        "limitations": "The source does not specify a currency or prove who personally performed a task.",
+    }
+
+
+def make_visualization(name: str, result: dict, kind: str) -> dict | None:
+    if "error" in result or kind not in ("chart", "table"):
+        return None
+
+    if kind == "chart":
+        if name == "get_user_event_counts":
+            points = [{"label": item["user"], "value": item["events"]}
+                      for item in result["user_event_counts"]]
+            title, unit = "Events by user", "events"
+        elif name == "get_activity_elapsed_averages":
+            points = [{"label": item["activity"], "value": item["mean_elapsed_minutes"]}
+                      for item in result["activity_averages"]]
+            title, unit = "Average interval before each activity", "minutes"
+        elif name == "get_case_duration_ranking":
+            points = [{"label": item["case_id"], "value": item["elapsed_minutes"]}
+                      for item in result["ranked_cases"]]
+            title, unit = "Case elapsed duration", "minutes"
+        elif name == "get_cost_statistics":
+            points = [{"label": item["case_id"], "value": float(item["total_cost"])}
+                      for item in result["highest_cost_cases"]]
+            title, unit = "Highest total case costs", "Cost (currency unspecified)"
+        else:
+            return None
+        return {"kind": "bar", "title": title, "unit": unit, "points": points}
+
+    if name == "get_case_trace":
+        return {
+            "kind": "table", "title": f"{result['case_id']} recorded trace",
+            "headers": ["Activity", "User", "Recorded time", "Cost", "Gap (min)", "Status"],
+            "rows": [[event["activity"], event["user"], event["recorded_timestamp"],
+                      event["cost"], str(event["minutes_since_previous"])
+                      if event["minutes_since_previous"] is not None else "—",
+                      event["interval_status"]] for event in result["events"]],
+        }
+    if name == "get_claims_by_user_and_cost":
+        return {
+            "kind": "table", "title": f"Claims associated with {result['user']}",
+            "headers": ["Case", "Total case Cost"],
+            "rows": [[item["case_id"], item["total_case_cost"]] for item in result["cases"]],
+        }
+    if name == "get_user_event_counts":
+        return {"kind": "table", "title": "Events by user", "headers": ["User", "Events"],
+                "rows": [[item["user"], str(item["events"])]
+                         for item in result["user_event_counts"]]}
+    if name == "get_activity_elapsed_averages":
+        return {"kind": "table", "title": "Elapsed time into activities",
+                "headers": ["Activity", "Average minutes", "Valid intervals"],
+                "rows": [[item["activity"], str(item["mean_elapsed_minutes"]),
+                          str(item["valid_intervals"])] for item in result["activity_averages"]]}
+    if name == "get_case_duration_ranking":
+        return {"kind": "table", "title": "Case duration ranking",
+                "headers": ["Case", "Elapsed minutes"],
+                "rows": [[item["case_id"], str(item["elapsed_minutes"])]
+                         for item in result["ranked_cases"]]}
+    if name == "get_cost_statistics":
+        return {"kind": "table", "title": "Highest total case costs",
+                "headers": ["Case", "Total Cost"],
+                "rows": [[item["case_id"], item["total_cost"]]
+                         for item in result["highest_cost_cases"]]}
+    return None
+
 def execute_tool(name: str, arguments_json: str, csv_path: Path) -> dict:
     """Execute only a fixed allowlist of analyses; never accept user file paths."""
     import json
 
     functions = {
         "get_user_event_counts": (get_user_event_counts, set()),
+        "get_case_trace": (get_case_trace, {"case_id"}),
+        "get_claims_by_user_and_cost": (get_claims_by_user_and_cost, {"user", "min_total_cost"}),
         "get_case_duration_ranking": (get_case_duration_ranking, {"limit"}),
         "get_activity_elapsed_averages": (get_activity_elapsed_averages, set()),
         "get_cost_statistics": (get_cost_statistics, {"limit"}),
@@ -254,4 +479,8 @@ def execute_tool(name: str, arguments_json: str, csv_path: Path) -> dict:
         raise AnalysisInputError("Unexpected analysis tool argument.")
     if "limit" in arguments:
         arguments["limit"] = _limit(arguments)
+    if name == "get_case_trace" and "case_id" not in arguments:
+        raise AnalysisInputError("case_id is required.")
+    if name == "get_claims_by_user_and_cost" and "user" not in arguments:
+        raise AnalysisInputError("user is required.")
     return function(_load_rows(csv_path), **arguments)

@@ -92,6 +92,22 @@ class Q5AssistantTests(unittest.TestCase):
         self.assertIn("Express uncertainty when justified, but do not unnecessarily "
                       "hedge answers that are reasonably well-supported.", openai_prompt)
 
+    def test_both_providers_receive_structured_rendering_rules(self):
+        # Test the actual instructions passed to each API, without paid requests.
+        with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+            openai_client = FakeOpenAI()
+            claude_client = FakeClaude()
+            llm_assistant.ask(self.history, "openai", openai_client)
+            llm_assistant.ask(self.history, "claude", claude_client)
+        for prompt in (
+            openai_client.responses.requests[0]["instructions"],
+            claude_client.messages.requests[0]["system"],
+        ):
+            self.assertIn("When those tools succeed, write a concise prose summary", prompt)
+            self.assertIn("do not reproduce the result as a Markdown table", prompt)
+            self.assertIn("Do not add a Markdown download link", prompt)
+            self.assertIn("If a tool fails, explain the failure", prompt)
+
     def test_both_providers_are_told_tool_traces_are_not_in_prior_chat(self):
         with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
             openai_client = FakeOpenAI()

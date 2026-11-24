@@ -218,6 +218,7 @@ class ChatAPITests(unittest.TestCase):
         self.assertEqual(args["reasoning_effort"], "none")
         names = [tool["function"]["name"] for tool in args["tools"]]
         self.assertEqual(names, [
+            "get_case_trace", "get_claims_by_user_and_cost",
             "get_user_event_counts", "get_case_duration_ranking",
             "get_activity_elapsed_averages", "get_cost_statistics",
         ])
@@ -291,6 +292,110 @@ class ChatAPITests(unittest.TestCase):
         self.assertEqual(status, 502)
         self.assertNotIn("tool index", body["detail"])
         self.assertEqual(self.generate.call_count, 1)
+
+
+    def test_chart_request_returns_source_backed_visualization(self):
+        self.generate.side_effect = [
+            streamed_tools(("call_users", "get_user_event_counts", '{}')),
+            streamed_text("Here are the event counts by user."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Show a bar chart of events by user."}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["visualizations"][0]["kind"], "bar")
+        self.assertEqual(body["visualizations"][0]["points"][0], {"label": "User_D", "value": 112})
+
+    def test_chart_does_not_repeat_ascii_bar_chart(self):
+        self.generate.side_effect = [
+            streamed_tools(("chart_call", "get_user_event_counts", "{}")),
+            streamed_text("Events by user (500 events):\n\n```text\nUser_A | █████ 84\nUser_D | ███████ 112\n```\n\nUser_D handled the most events."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Show events per user as a bar chart."}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["visualizations"][0]["kind"], "bar")
+        self.assertEqual(body["reply"], "Events by user (500 events):\n\nUser_D handled the most events.")
+
+    def test_real_chart_does_not_claim_rendering_is_impossible(self):
+        self.generate.side_effect = [
+            streamed_tools(("chart_call", "get_user_event_counts", "{}")),
+            streamed_text(
+                "I can’t generate a rendered bar chart in this chat right now. "
+                "User_D handled 112 events, and User_A handled 84."
+            ),
+        ]
+        status, body = self.request([{"role": "user", "content": "Show a bar chart of events by user."}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["visualizations"][0]["kind"], "bar")
+        self.assertEqual(
+            body["reply"],
+            "The chart is displayed below. User_D handled 112 events, and User_A handled 84.",
+        )
+
+    def test_no_chart_keeps_original_rendering_limitation(self):
+        from digital_assistant import _correct_false_chart_limitation
+        statement = "I cannot render a bar chart without any data."
+        self.assertEqual(_correct_false_chart_limitation(statement, []), statement)
+        self.assertEqual(
+            _correct_false_chart_limitation(statement, [{"kind": "table", "rows": []}]),
+            statement,
+        )
+
+    def test_chart_cleanup_preserves_unrelated_limitations(self):
+        from digital_assistant import _correct_false_chart_limitation
+        statement = "I can't create a PDF file in this chat. User_D handled 112 events."
+        visuals = [{"kind": "bar", "points": [{"label": "User_D", "value": 112}]}]
+        self.assertEqual(_correct_false_chart_limitation(statement, visuals), statement)
+
+    def test_table_does_not_repeat_markdown_and_has_every_match(self):
+        self.generate.side_effect = [
+            streamed_tools(("table_call", "get_claims_by_user_and_cost", '{"user":"User_A","min_total_cost":500}')),
+            streamed_text("Matching claims:\n\n| Case | Total cost |\n| :--- | ---: |\n| Case_1 | 1437 |\n\n61 matching claims."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Show User_A claims above 500 as a table."}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["reply"], "Matching claims:\n\n61 matching claims.")
+        self.assertEqual(len(body["visualizations"][0]["rows"]), 61)
+        follow_up = self.generate.call_args_list[1].kwargs["messages"]
+        result = json.loads(follow_up[-1]["content"])
+        self.assertEqual(result["matching_case_count"], 61)
+        self.assertFalse(result["results_truncated"])
+
+    def test_cleanup_preserves_unrelated_markdown_table(self):
+        from digital_assistant import _remove_duplicate_visual_text
+        text = "Notes:\n| Flag | Meaning |\n|---|---|\n| A | Is valid |\n\nChart below."
+        visual = {"kind": "table", "rows": [["Case_1", "1437"]]}
+        self.assertEqual(_remove_duplicate_visual_text(text, [visual]), text)
+
+    def test_cleanup_preserves_code_examples_even_with_chart_glyphs(self):
+        from digital_assistant import _remove_duplicate_visual_text
+        text = 'Example:\n```python\nvalue="█"\nprint(value)\n```\nChart below.'
+        visual = {"kind": "bar", "points": [{"label": "User_A", "value": 84}]}
+        self.assertEqual(_remove_duplicate_visual_text(text, [visual]), text)
+
+    def test_cleanup_recognizes_ascii_duplicates_with_matching_values(self):
+        from digital_assistant import _remove_duplicate_visual_text
+        text = "Scores:\n```text\nUser_A | ##### 84\nUser_D | ######## 112\n```\nUser_D leads."
+        visual = {"kind": "bar", "points": [{"label": "User_A", "value": 84}, {"label": "User_D", "value": 112}]}
+        self.assertEqual(_remove_duplicate_visual_text(text, [visual]), "Scores:\nUser_D leads.")
+
+    def test_cleanup_only_applies_when_structured_visualization_exists(self):
+        self.generate.return_value = streamed_text("A Markdown example:\n\n| A | B |\n|---|---|\n| 1 | 2 |")
+        status, body = self.request([{"role": "user", "content": "Explain Markdown tables."}])
+        self.assertEqual(status, 200)
+        self.assertIn("| 1 | 2 |", body["reply"])
+        self.assertNotIn("visualizations", body)
+
+    def test_trace_summary_uses_case_tool_and_no_automatic_chart(self):
+        self.generate.side_effect = [
+            streamed_tools(("trace_call", "get_case_trace", '{"case_id":"Case_5"}')),
+            streamed_text("Case_5 contains an out-of-order timestamp; no confirmed bottleneck cause."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Summarize Case_5."}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["reply"], "Case_5 contains an out-of-order timestamp; no confirmed bottleneck cause.")
+        self.assertNotIn("visualizations", body)
+        follow_up = self.generate.call_args_list[1].kwargs["messages"]
+        output = json.loads(follow_up[-1]["content"])
+        self.assertTrue(output["has_unusable_intervals"])
 
     def test_internal_tool_error_not_exposed(self):
         self.generate.side_effect = [

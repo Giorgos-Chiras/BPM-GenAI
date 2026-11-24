@@ -677,3 +677,62 @@
     font-size: 11px;
   }
 }
+
+/* Deterministic, source-backed chat visualizations. */
+.data-visualization {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid #e4e4e1;
+  border-radius: 12px;
+  background: #fafaf9;
+}
+.data-visualization h3 { margin: 0 0 14px; font-size: 14px; font-weight: 650; }
+.data-bars { display: grid; gap: 11px; }
+.data-bar-row { display: grid; grid-template-columns: minmax(110px, 145px) minmax(70px, 1fr) 66px; align-items: center; gap: 12px; }
+.data-bar-label { font-size: 12px; overflow-wrap: anywhere; line-height: 1.35; }
+.data-bar-track { height: 14px; background: #e8eee9; border-radius: 4px; overflow: hidden; }
+.data-bar-fill { height: 100%; background: #467d69; border-radius: 4px; }
+.data-bar-number { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+.data-visualization .data-bar-unit { margin: 12px 0 0; color: #68756c; font-size: 11px; }
+.data-table-wrap { max-width: 100%; overflow-x: auto; }
+.data-table-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table-wrap th, .data-table-wrap td { padding: 8px 10px; border-bottom: 1px solid #e5e7e5; text-align: left; white-space: nowrap; }
+.data-table-wrap th { color: #5d665e; font-weight: 650; }
+@media (max-width: 600px) {
+  .data-visualization { padding: 12px; }
+  .data-bar-row { grid-template-columns: minmax(85px, 115px) minmax(35px, 1fr) 48px; gap: 8px; }
+}
+
+.data-table-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 12px; color: #68756c; font-size: 12px; }
+.data-table-more { padding: 7px 12px; border: 1px solid #d9e3dc; border-radius: 8px; background: #fff; color: #247968; font: inherit; font-weight: 600; cursor: pointer; }
+.data-table-more:hover { background: #f1f6f2; }
+.data-table-more:focus-visible { outline: 2px solid #5d9176; outline-offset: 2px; }
+
+/* Question 5: real downloadable files returned by approved Python tools. */
+.download-attachment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #dfe6e1;
+  border-radius: 10px;
+  background: #f8faf8;
+  color: #244635;
+  text-decoration: none;
+}
+.download-attachment:hover, .download-attachment:focus-visible {
+  border-color: #8aa993;
+  background: #eff6f1;
+}
+.download-attachment-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.download-attachment-action {
+  font-size: 12px;
+  white-space: nowrap;
+}

@@ -1,5 +1,8 @@
 """The only Python functions that the Question 5 LLMs may call."""
 
+from q5_results import (get_correction_comparison, get_correction_validation,
+                        prepare_result_file)
+
 from analysis_tools import (get_average_duration, get_case_details,
                             get_correction_explanation, get_error_summary,
                             get_evaluation_metrics, get_method_info,
@@ -23,6 +26,7 @@ APPROACH = {"type": "string", "enum": ["statistical", "ml"]}
 CASE = {"type": "string", "description": "Case identifier, e.g. Case_5"}
 ACTIVITY = {"type": "string", "description": "Activity name from the event log"}
 ISSUE = {"type": "string", "enum": ["overall", "missing", "truncated", "out_of_order"]}
+FILE_ID = {"type": "string", "enum": ["statistical_csv", "ml_csv", "statistical_xes", "ml_xes", "evaluation_summary_csv", "evaluation_details_csv", "evaluation_summary_json"]}
 
 TOOLS = [
     make_tool("get_error_summary", "Count the different kinds of detected timestamp errors."),
@@ -41,6 +45,12 @@ TOOLS = [
               {"approach": APPROACH}, ["approach"]),
     make_tool("get_evaluation_metrics", "Get measured MAE, MSE, RMSE and detection metrics from the controlled test.",
               {"approach": APPROACH, "issue_type": ISSUE}, ["approach"]),
+    make_tool("get_correction_validation", "Validate data preservation, timestamp formats, and chronological order after correction. This does not establish true event times.",
+              {"approach": APPROACH}, ["approach"]),
+    make_tool("get_correction_comparison", "Compare original, Statistical, and Random Forest timestamps, optionally for one CaseID. For all cases returns only flagged events.",
+              {"case_id": CASE}),
+    make_tool("prepare_result_file", "Prepare a downloadable result file. For an XES export choose statistical_xes or ml_xes; use the exact file_id. The interface will display a download link.",
+              {"file_id": FILE_ID}, ["file_id"]),
 ]
 
 FUNCTIONS = {
@@ -52,6 +62,9 @@ FUNCTIONS = {
     "get_average_duration": get_average_duration,
     "get_method_info": get_method_info,
     "get_evaluation_metrics": get_evaluation_metrics,
+    "get_correction_validation": get_correction_validation,
+    "get_correction_comparison": get_correction_comparison,
+    "prepare_result_file": prepare_result_file,
 }
 
 
