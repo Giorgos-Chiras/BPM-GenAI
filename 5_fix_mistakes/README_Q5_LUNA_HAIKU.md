@@ -38,7 +38,7 @@ The older standalone Q5 FastAPI page (`q5_app.py` and `q5_frontend.html`) remain
 - **Statistical:** uses historical median activity-to-activity durations to estimate missing, truncated and out-of-order timestamps.
 - **Machine learning:** uses Random Forest Regression to estimate durations; the truncated-timestamp path uses the documented statistical fallback.
 - The 500-event log contains **15 detected timestamp issues**: five missing, five truncated and five out-of-order. Their original correct times are unknown, so the 15 corrected timestamps are estimates rather than verified ground truth.
-- A separate experiment intentionally masks 30 originally known timestamps and measures reconstruction error. In that experiment, statistical MAE/MSE/RMSE were approximately **15.59 min / 350.04 min² / 18.71 min**; Random Forest MAE/MSE/RMSE were approximately **18.36 min / 472.22 min² / 21.73 min**. These are method-level results, not LLM accuracy scores.
+- A separate experiment intentionally masks 30 originally known timestamps and measures reconstruction error. In that experiment, statistical MAE/MSE/RMSE were approximately **15.59 min / 350.04 min² / 18.71 min**; Random Forest MAE/MSE/RMSE were approximately **17.94 min / 434.34 min² / 20.84 min**. These are method-level results, not LLM accuracy scores.
 - In interpolation explanations, historical or predicted duration **weights** are not the actual elapsed times from neighboring events to the reconstructed timestamp.
 
 ## Tool-calling benchmark
