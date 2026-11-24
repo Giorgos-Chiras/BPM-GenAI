@@ -81,6 +81,18 @@ const suggestedQuestions: Record<ChatMode, string[]> = {
   ],
 }
 
+function q5RequestHistory(conversation: Message[]) {
+  let start = 0
+  let characters = conversation.reduce((total, message) => total + message.content.length, 0)
+
+  while ((conversation.length - start > 200 || characters > 240000) && start + 2 < conversation.length) {
+    characters -= conversation[start].content.length + conversation[start + 1].content.length
+    start += 2
+  }
+
+  return conversation.slice(start).map(({ role, content }) => ({ role, content }))
+}
+
 function App() {
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
@@ -140,7 +152,9 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...(chatMode === 'corrections' ? { provider } : {}),
-          messages: conversation.map(({ role, content }) => ({ role, content })),
+          messages: chatMode === 'corrections'
+            ? q5RequestHistory(conversation)
+            : conversation.map(({ role, content }) => ({ role, content })),
         }),
         signal: controller.signal,
       })
@@ -303,7 +317,7 @@ function App() {
         )}
         <form className="composer" onSubmit={(event) => { event.preventDefault(); sendMessage(draft) }}>
           <label className="sr-only" htmlFor="message">Message BPM-GenAI</label>
-          <textarea id="message" ref={composerRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleKeyDown} placeholder="Message BPM-GenAI" rows={1} />
+          <textarea id="message" ref={composerRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleKeyDown} placeholder="Message BPM-GenAI" maxLength={chatMode === 'corrections' ? 12000 : undefined} rows={1} />
           <div className="composer-bottom">
             <span className="composer-hint">Shift + Enter for a new line</span>
             <button className="send-button" type="submit" disabled={!draft.trim() || isReplying} aria-label="Send message" title="Send message">

@@ -92,6 +92,20 @@ class Q5AssistantTests(unittest.TestCase):
         self.assertIn("Express uncertainty when justified, but do not unnecessarily "
                       "hedge answers that are reasonably well-supported.", openai_prompt)
 
+    def test_both_providers_are_told_tool_traces_are_not_in_prior_chat(self):
+        with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+            openai_client = FakeOpenAI()
+            claude_client = FakeClaude()
+            llm_assistant.ask(self.history, "openai", openai_client)
+            llm_assistant.ask(self.history, "claude", claude_client)
+        for prompt in (
+            openai_client.responses.requests[0]["instructions"],
+            claude_client.messages.requests[0]["system"],
+        ):
+            self.assertIn("previous tool calls and tool results are not included", prompt)
+            self.assertIn("Do not speculate about past tool usage", prompt)
+            self.assertIn("Claim to have called a tool in the current turn only if", prompt)
+
     def test_project_context_file_is_required(self):
         with patch("llm_assistant.Path.read_text", side_effect=FileNotFoundError("missing")):
             with self.assertRaisesRegex(RuntimeError, "Missing project_context.md"):
@@ -132,7 +146,36 @@ class Q5AssistantTests(unittest.TestCase):
 
     def test_too_long_message_rejected(self):
         with self.assertRaises(ValueError):
-            llm_assistant.ask([{"role": "user", "content": "x" * 2001}], "claude", client=object())
+            llm_assistant.ask([{"role": "user", "content": "x" * 12001}], "claude", client=object())
+
+    def test_large_conversation_is_forwarded_to_both_models(self):
+        history = [
+            {"role": "user" if i % 2 == 0 else "assistant", "content": f"Message {i}"}
+            for i in range(199)
+        ]
+        for provider, client in (("openai", FakeOpenAI()), ("claude", FakeClaude())):
+            with self.subTest(provider=provider), patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+                answer = llm_assistant.ask(history, provider, client)
+                self.assertEqual(answer["reply"], "There are 15 errors.")
+                request = (client.responses.requests[0] if provider == "openai"
+                           else client.messages.requests[0])
+                self.assertEqual(len(request["input" if provider == "openai" else "messages"]), 199)
+
+    def test_large_total_history_is_rejected_before_api_call(self):
+        history = [
+            {"role": "user" if i % 2 == 0 else "assistant", "content": "x" * 4000}
+            for i in range(61)
+        ]
+        with self.assertRaisesRegex(ValueError, "too large"):
+            llm_assistant.ask(history, "openai", client=object())
+
+    def test_maximum_message_count_is_enforced(self):
+        history = [
+            {"role": "user" if i % 2 == 0 else "assistant", "content": "hello"}
+            for i in range(201)
+        ]
+        with self.assertRaisesRegex(ValueError, "message limit"):
+            llm_assistant.ask(history, "claude", client=object())
 
     def test_tools_are_allowlisted(self):
         self.assertIn("error", q5_tools.execute_tool("delete_everything", {}))

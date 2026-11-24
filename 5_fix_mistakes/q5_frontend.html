@@ -66,7 +66,7 @@
   </section>
   <div id="chat" aria-live="polite" aria-label="Conversation"></div>
   <form class="composer" id="form">
-    <textarea id="question" placeholder="Ask about the insurance claims process..." maxlength="2000" required></textarea>
+    <textarea id="question" placeholder="Ask about the insurance claims process..." maxlength="12000" required></textarea>
     <div class="bottom"><span>Enter to send · Shift+Enter for new line · API calls may incur charges</span><button class="send" id="send">Send</button></div>
   </form>
   <footer>Timestamp estimates are not verified original values. Evaluation metrics use a separate controlled experiment.</footer>
@@ -80,6 +80,16 @@
   const reset = document.getElementById('reset');
   let history = [];
   let busy = false;
+
+  function q5RequestHistory(conversation) {
+    let start = 0;
+    let characters = conversation.reduce((total, message) => total + message.content.length, 0);
+    while ((conversation.length - start > 200 || characters > 240000) && start + 2 < conversation.length) {
+      characters -= conversation[start].content.length + conversation[start + 1].content.length;
+      start += 2;
+    }
+    return conversation.slice(start);
+  }
 
   function addMessage(role, content, metadata='') {
     const wrapper = document.createElement('div');
@@ -105,22 +115,21 @@
     event.preventDefault();
     const text=question.value.trim();
     if (busy || !text) return;
-    if (history.length >= 12) { addMessage('assistant','Start a new chat to continue.'); return; }
     const user={role:'user',content:text};
-    const requestHistory=[...history,user];
+    const requestHistory=q5RequestHistory([...history,user]);
     addMessage('user',text);
     question.value=''; busy=true; send.disabled=true; provider.disabled=true; reset.disabled=true;
     try {
       const response=await fetch('/api/q5/chat',{method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:provider.value,messages:requestHistory})});
       const data=await response.json();
       if (!response.ok) throw new Error(data.detail || 'The API request failed.');
-      history=[...requestHistory,{role:'assistant',content:data.reply}];
+      history=[...history,user,{role:'assistant',content:data.reply}];
       const tools=data.tools.map(tool => tool.name).join(', ') || 'No tools';
       const meta=`${data.model} · ${tools} · ${data.seconds}s · ${data.input_tokens + data.output_tokens} tokens · est. $${data.estimated_cost_usd.toFixed(5)}`;
       addMessage('assistant',data.reply,meta);
     } catch(error) {
       addMessage('assistant',`Request failed: ${error.message}`);
-      history=requestHistory.slice(0,-1); question.value=text;
+      question.value=text;
     } finally {
       busy=false; send.disabled=false; provider.disabled=false; reset.disabled=false; question.focus();
     }

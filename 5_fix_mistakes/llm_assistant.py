@@ -14,6 +14,9 @@ from q5_tools import TOOLS, execute_tool
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_CONTEXT = ROOT / "project_context.md"
 MAX_ROUNDS = 4
+MAX_HISTORY_MESSAGES = 200
+MAX_MESSAGE_CHARS = 12000
+MAX_HISTORY_CHARS = 240000
 MODELS = {
     "openai": {"key": "OPENAI_API_KEY", "model": "gpt-6-luna", "input_rate": 0.10, "output_rate": 0.50},
     "claude": {"key": "ANTHROPIC_API_KEY", "model": "claude-haiku-5-5", "input_rate": 0.10, "output_rate": 0.50},
@@ -59,6 +62,14 @@ SYSTEM_PROMPT = (
     "Express uncertainty when justified, but do not unnecessarily hedge answers "
     "that are reasonably well-supported. "
     "Explain tool output clearly, using concise language. "
+    "Earlier chat history includes only the visible user and assistant messages; "
+    "previous tool calls and tool results are not included in that history. "
+    "Missing historical tool traces do not establish that earlier results were unverified. "
+    "Do not speculate about past tool usage or volunteer repeated retractions "
+    "solely because historical tool traces are unavailable. "
+    "Correct concrete mistakes when you identify them, and use a tool for any "
+    "new numerical answer that requires one. "
+    "Claim to have called a tool in the current turn only if you actually did. "
     "You have no access to other files or tools."
 )
 
@@ -196,13 +207,17 @@ def ask(messages, provider, client=None):
         raise ValueError("Select openai or claude.")
     if not messages or messages[-1].get("role") != "user":
         raise ValueError("The final chat message must be from the user.")
-    if len(messages) > 12:
-        raise ValueError("Conversation is too long. Start a new chat.")
+    if len(messages) > MAX_HISTORY_MESSAGES:
+        raise ValueError("Conversation exceeds the message limit.")
+    total_chars = 0
     for item in messages:
         if item.get("role") not in ("user", "assistant") or not isinstance(item.get("content"), str):
             raise ValueError("Invalid chat history.")
-        if not item["content"].strip() or len(item["content"]) > 2000:
-            raise ValueError("Messages must contain between 1 and 2000 characters.")
+        if not item["content"].strip() or len(item["content"]) > MAX_MESSAGE_CHARS:
+            raise ValueError(f"Messages must contain between 1 and {MAX_MESSAGE_CHARS} characters.")
+        total_chars += len(item["content"])
+    if total_chars > MAX_HISTORY_CHARS:
+        raise ValueError("Conversation history is too large. Shorten older messages.")
 
     created_client = client is None
     if created_client:

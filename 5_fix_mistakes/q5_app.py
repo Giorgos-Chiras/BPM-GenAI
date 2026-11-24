@@ -15,7 +15,7 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from llm_assistant import ask
+from llm_assistant import MAX_HISTORY_MESSAGES, MAX_MESSAGE_CHARS, ask
 
 logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,12 +26,12 @@ app = FastAPI(title="BPM-GenAI Q5")
 
 class Message(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=2000)
+    content: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
 
 
 class ChatRequest(BaseModel):
     provider: Literal["openai", "claude"]
-    messages: list[Message] = Field(min_length=1, max_length=12)
+    messages: list[Message] = Field(min_length=1, max_length=MAX_HISTORY_MESSAGES)
 
 
 def save_usage(result):
