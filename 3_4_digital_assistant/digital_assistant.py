@@ -9,6 +9,7 @@ e.g. Show me all claims handled by User_42 that exceeded $500
 
 """
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -18,6 +19,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from openai import APIConnectionError, APIStatusError, OpenAI
 from pydantic import BaseModel, ConfigDict, Field
+
+from general_analysis_tools import AnalysisInputError, TOOL_SCHEMAS, execute_tool
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CLAIMS_CSV = PROJECT_ROOT / "data" / "insurance_claims_log.csv"
@@ -54,8 +57,94 @@ SYSTEM_PROMPT = (
     "If additional information is needed, explain what is missing. "
     "Express uncertainty when justified, but do not unnecessarily hedge answers "
     "that are reasonably well-supported. "
+    "For exact counts, rankings, average durations, or cost aggregates over the "
+    "claims CSV, use the available read-only analysis tools rather than doing "
+    "the calculation yourself. Use the tools only when needed; conceptual, "
+    "interpretive, and related software questions do not require tool calls. "
+    "Tool calculations over the original CSV are authoritative for the "
+    "reported figures. Do not turn elapsed time into a claim about processing "
+    "time or causation, or assign a currency that the data does not specify. "
+    "The General Assistant tools never repair timestamps; use the separate "
+    "Timestamp Corrections mode for corrected times. "
     "Respond in the user's language where practical."
 )
+
+
+MAX_TOOL_ROUNDS = 2
+MAX_TOOLS_PER_ROUND = 4
+
+
+def _read_stream(stream):
+    """Collect text and Chat Completions streaming tool-call fragments."""
+    text_parts = []
+    calls = {}
+    for chunk in stream:
+        if not chunk.choices:
+            continue
+        delta = chunk.choices[0].delta
+        content = getattr(delta, "content", None)
+        if content:
+            text_parts.append(content)
+        for fragment in (getattr(delta, "tool_calls", None) or []):
+            index = fragment.index
+            if type(index) is not int or not 0 <= index < MAX_TOOLS_PER_ROUND:
+                raise ValueError("Unexpected analysis tool call index.")
+            entry = calls.setdefault(index, {"id": "", "name": "", "arguments": ""})
+            if getattr(fragment, "id", None):
+                entry["id"] += fragment.id
+            function = getattr(fragment, "function", None)
+            if function is not None:
+                if getattr(function, "name", None):
+                    entry["name"] += function.name
+                if getattr(function, "arguments", None):
+                    entry["arguments"] += function.arguments
+                if len(entry["arguments"]) > 2048:
+                    raise ValueError("Analysis tool call arguments exceeded the size limit.")
+    ordered = [calls[index] for index in sorted(calls)]
+    if any(not item["id"] or not item["name"] for item in ordered):
+        raise ValueError("The AI service returned an incomplete analysis tool call.")
+    return "".join(text_parts).strip(), ordered
+
+
+def _complete_chat(client, messages):
+    """Keep tool use optional and cap additional model calls."""
+    for round_index in range(MAX_TOOL_ROUNDS + 1):
+        stream = client.chat.completions.create(
+            model="gpt-6-luna",
+            reasoning_effort="none",
+            messages=messages,
+            stream=True,
+            tools=TOOL_SCHEMAS,
+            tool_choice="none" if round_index == MAX_TOOL_ROUNDS else "auto",
+        )
+        content, calls = _read_stream(stream)
+        if not calls:
+            return content
+        if round_index == MAX_TOOL_ROUNDS:
+            raise ValueError("Unexpected tool call after tool budget exhausted.")
+        messages.append({
+            "role": "assistant",
+            "content": content or None,
+            "tool_calls": [
+                {
+                    "id": item["id"],
+                    "type": "function",
+                    "function": {"name": item["name"], "arguments": item["arguments"]},
+                }
+                for item in calls
+            ],
+        })
+        for item in calls:
+            try:
+                output = execute_tool(item["name"], item["arguments"], CLAIMS_CSV)
+            except AnalysisInputError as error:
+                output = {"error": str(error)}
+            messages.append({
+                "role": "tool",
+                "tool_call_id": item["id"],
+                "content": json.dumps(output, ensure_ascii=False),
+            })
+    raise ValueError("The AI service did not complete the analysis.")
 
 
 class ChatMessage(BaseModel):
@@ -120,17 +209,9 @@ def chat(request: ChatRequest) -> ChatReply:
         for message in request.messages
     )
 
-    reply_parts = []
     try:
         with OpenAI(api_key=api_key, timeout=60) as client:
-            stream = client.chat.completions.create(
-                model="gpt-6-luna",
-                messages=messages,
-                stream=True,
-            )
-            for chunk in stream:
-                if chunk.choices and chunk.choices[0].delta.content:
-                    reply_parts.append(chunk.choices[0].delta.content)
+            reply = _complete_chat(client, messages)
     except APIStatusError as error:
         logger.warning("OpenAI request failed with status %s", error.status_code)
         status = 429 if error.status_code == 429 else 502
@@ -142,7 +223,6 @@ def chat(request: ChatRequest) -> ChatReply:
         logger.warning("OpenAI request failed (%s)", type(error).__name__)
         raise HTTPException(status_code=502, detail="Could not reach the AI service. Please try again.") from None
 
-    reply = "".join(reply_parts).strip()
     if not reply:
         raise HTTPException(status_code=502, detail="The AI service returned no text. Please try another message.")
     return ChatReply(reply=reply)

@@ -47,6 +47,26 @@ async def post_chat(payload):
     return status, json.loads(body)
 
 
+def streamed_text(message):
+    return [SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=message))])]
+
+
+def streamed_tools(*calls):
+    """Model streaming deltas may split function names and JSON arguments."""
+    chunks = []
+    for index, (tool_id, name, arguments) in enumerate(calls):
+        midpoint = len(arguments) // 2
+        for fragment in (
+            SimpleNamespace(index=index, id=tool_id,
+                            function=SimpleNamespace(name=name, arguments=arguments[:midpoint])),
+            SimpleNamespace(index=index, id=None,
+                            function=SimpleNamespace(name=None, arguments=arguments[midpoint:])),
+        ):
+            chunks.append(SimpleNamespace(choices=[SimpleNamespace(
+                delta=SimpleNamespace(content=None, tool_calls=[fragment]))]))
+    return chunks
+
+
 class ChatAPITests(unittest.TestCase):
     def setUp(self):
         environment = patch.dict(os.environ, {"API_KEY": "test-key"}, clear=True)
@@ -187,6 +207,99 @@ class ChatAPITests(unittest.TestCase):
                 ]
                 status, _ = self.request([{"role": "user", "content": "Hello"}])
                 self.assertEqual(status, 502)
+
+
+    def test_general_tools_advertised_but_optional(self):
+        status, body = self.request([{"role": "user", "content": "Explain Petri nets"}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["reply"], "An AI answer")
+        args = self.generate.call_args.kwargs
+        self.assertEqual(args["tool_choice"], "auto")
+        self.assertEqual(args["reasoning_effort"], "none")
+        names = [tool["function"]["name"] for tool in args["tools"]]
+        self.assertEqual(names, [
+            "get_user_event_counts", "get_case_duration_ranking",
+            "get_activity_elapsed_averages", "get_cost_statistics",
+        ])
+        self.assertIn("use the available read-only analysis tools", args["messages"][0]["content"])
+        self.assertEqual(self.generate.call_count, 1)
+
+    def test_streamed_tool_fragments_and_follow_up_response(self):
+        self.generate.side_effect = [
+            streamed_tools(("call_rank", "get_case_duration_ranking", '{"limit":3}')),
+            streamed_text("Case_88, Case_24, Case_4."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Rank the slowest cases."}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["reply"], "Case_88, Case_24, Case_4.")
+        self.assertEqual(self.generate.call_count, 2)
+        second = self.generate.call_args_list[1].kwargs["messages"]
+        self.assertEqual(second[-2]["role"], "assistant")
+        self.assertEqual(second[-2]["tool_calls"][0]["function"],
+                         {"name": "get_case_duration_ranking", "arguments": '{"limit":3}'})
+        self.assertEqual(second[-1]["role"], "tool")
+        self.assertEqual(second[-1]["tool_call_id"], "call_rank")
+        result = json.loads(second[-1]["content"])
+        self.assertEqual([case["case_id"] for case in result["ranked_cases"]],
+                         ["Case_88", "Case_24", "Case_4"])
+        self.assertEqual(self.generate.call_args_list[1].kwargs["tool_choice"], "auto")
+
+    def test_parallel_tool_calls(self):
+        self.generate.side_effect = [
+            streamed_tools(
+                ("call_users", "get_user_event_counts", '{}'),
+                ("call_cost", "get_cost_statistics", '{"limit":1}'),
+            ),
+            streamed_text("Computed both."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Summarize users and costs."}])
+        self.assertEqual((status, body), (200, {"reply": "Computed both."}))
+        follow_up = self.generate.call_args_list[1].kwargs["messages"]
+        results = [json.loads(message["content"]) for message in follow_up if message["role"] == "tool"]
+        self.assertEqual(len(results), 2)
+        self.assertEqual(results[0]["most_events_count"], 112)
+        self.assertEqual(results[1]["average_total_cost_per_case"], "1413.90")
+
+    def test_invalid_tool_args_become_errors_not_file_access(self):
+        self.generate.side_effect = [
+            streamed_tools(("call_bad", "get_cost_statistics", '{"path":"/private/file"}')),
+            streamed_text("I cannot use that argument."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Calculate costs."}])
+        self.assertEqual(status, 200)
+        self.assertEqual(body["reply"], "I cannot use that argument.")
+        follow_up = self.generate.call_args_list[1].kwargs["messages"]
+        result = json.loads(follow_up[-1]["content"])
+        self.assertIn("error", result)
+        self.assertNotIn("/private/file", result["error"])
+
+    def test_tool_rounds_are_bounded(self):
+        self.generate.side_effect = [
+            streamed_tools(("id1", "get_user_event_counts", '{}')),
+            streamed_tools(("id2", "get_cost_statistics", '{}')),
+            streamed_text("Final answer."),
+        ]
+        status, body = self.request([{"role": "user", "content": "Compute both."}])
+        self.assertEqual((status, body), (200, {"reply": "Final answer."}))
+        self.assertEqual(self.generate.call_count, 3)
+        self.assertEqual(self.generate.call_args_list[2].kwargs["tool_choice"], "none")
+
+    def test_more_than_four_tool_calls_is_rejected(self):
+        calls = [(f"id_{i}", "get_user_event_counts", '{}') for i in range(5)]
+        self.generate.return_value = streamed_tools(*calls)
+        status, body = self.request([{"role": "user", "content": "Count."}])
+        self.assertEqual(status, 502)
+        self.assertNotIn("tool index", body["detail"])
+        self.assertEqual(self.generate.call_count, 1)
+
+    def test_internal_tool_error_not_exposed(self):
+        self.generate.side_effect = [
+            streamed_tools(("id_error", "get_user_event_counts", '{}')),
+        ]
+        with patch("digital_assistant.execute_tool", side_effect=OSError("private backend path")):
+            status, body = self.request([{"role": "user", "content": "Count."}])
+        self.assertEqual(status, 502)
+        self.assertNotIn("private backend path", body["detail"])
 
 
 if __name__ == "__main__":
