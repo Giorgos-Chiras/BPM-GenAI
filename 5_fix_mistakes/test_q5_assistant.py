@@ -67,6 +67,21 @@ class Q5AssistantTests(unittest.TestCase):
         self.assertEqual(len(client.messages.requests), 2)
         self.assertEqual(client.messages.requests[1]["messages"][-1]["content"][0]["type"], "tool_result")
 
+    def test_both_providers_receive_scope_instructions(self):
+        with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+            openai_client = FakeOpenAI()
+            claude_client = FakeClaude()
+            llm_assistant.ask(self.history, "openai", openai_client)
+            llm_assistant.ask(self.history, "claude", claude_client)
+        openai_prompt = openai_client.responses.requests[0]["instructions"]
+        claude_prompt = claude_client.messages.requests[0]["system"]
+        self.assertEqual(openai_prompt, claude_prompt)
+        self.assertIn("Be moderately permissive", openai_prompt)
+        self.assertIn("decline clearly unrelated requests", openai_prompt)
+        self.assertIn("unrelated aside should not", openai_prompt)
+        self.assertIn("Use conversation history", openai_prompt)
+        self.assertIn("Always use a tool", openai_prompt)
+
     def test_token_counts_include_both_rounds(self):
         with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
             result = llm_assistant.ask(self.history, "openai", FakeOpenAI())

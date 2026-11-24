@@ -34,7 +34,7 @@ def correct_timestamps_ml():
     train = examples[examples["CaseID"].isin(train_cases)]
     test = examples[examples["CaseID"].isin(test_cases)]
 
-    model = RandomForestRegressor(n_estimators=100, min_samples_leaf=3, random_state=42)
+    model = RandomForestRegressor(n_estimators=120, max_depth=4, min_samples_leaf=5, max_features=1.0, random_state=42)
     model.fit(features.loc[train.index], train["duration_minutes"])
     predictions = model.predict(features.loc[test.index])
 
