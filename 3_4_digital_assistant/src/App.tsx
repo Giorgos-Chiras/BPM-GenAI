@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -9,6 +9,7 @@ import './App.css'
 
 type ChatMode = 'general' | 'corrections'
 type Provider = 'openai' | 'claude'
+type HelpTab = 'assistants' | 'project'
 
 type Visualization =
   | { kind: 'bar'; title: string; unit: string; points: { label: string; value: number }[] }
@@ -30,13 +31,13 @@ type Message = {
   attachments?: DownloadAttachment[]
 }
 
-type IconName = 'compose' | 'arrow' | 'sparkles' | 'activity' | 'arrowUpRight' | 'copy' | 'check'
+type IconName = 'compose' | 'arrow' | 'sparkles' | 'ring' | 'arrowUpRight' | 'copy' | 'check'
 
 const icons: Record<IconName, ReactNode> = {
   compose: <><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="m14 5 3-3 5 5-3 3-7 7-5 1 1-5Z" /><path d="m14 5 5 5" /></>,
   arrow: <path d="M12 19V5m-6 6 6-6 6 6" />,
   sparkles: <><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" /><path d="m20 2 .5 1.5L22 4l-1.5.5L20 6l-.5-1.5L18 4l1.5-.5Z" /></>,
-  activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+  ring: <circle cx="12" cy="12" r="8.6" strokeWidth="2.8" />,
   arrowUpRight: <path d="M7 17 17 7M8 7h9v9" />,
   copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4" /></>,
   check: <path d="m5 12 4 4L19 6" />,
@@ -129,11 +130,12 @@ function CopyButton({ content }: { content: string }) {
 
 const suggestedQuestions: Record<ChatMode, string[]> = {
   general: [
-    'Summarize the activities in Case_5.',
-    'Show the events per user as a bar chart.',
-    'How many claims are in the dataset?',
+    'Show the number of events handled by each user as a bar chart.',
     'Show claims involving User_A with total Cost above 500 as a table.',
     'Which activities have the longest average waiting times?',
+    'Which claims have the highest total Cost?',
+    'Summarize Case_88 and identify possible bottlenecks.',
+    'Summarize Case_5 and explain any timestamp inconsistencies.',
   ],
   corrections: [
     'How many timestamp errors were detected?',
@@ -143,6 +145,83 @@ const suggestedQuestions: Record<ChatMode, string[]> = {
     'Validate the Random Forest correction.',
     'Export the corrected Random Forest log as XES.',
   ],
+}
+
+function HelpDialog({ dialogRef, tab, onTabChange }: {
+  dialogRef: RefObject<HTMLDialogElement | null>
+  tab: HelpTab
+  onTabChange: (tab: HelpTab) => void
+}) {
+  function selectTab(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const next = tab === 'assistants' ? 'project' : 'assistants'
+    onTabChange(next)
+    const button = event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`#help-tab-${next}`)
+    button?.focus()
+  }
+
+  return (
+    <dialog ref={dialogRef} className="help-dialog" aria-labelledby="help-title" onClick={(event) => {
+      if (event.target === event.currentTarget) dialogRef.current?.close()
+    }}>
+      <div className="help-panel">
+        <div className="help-heading">
+          <div>
+            <h2 id="help-title">Help</h2>
+            <p>How to use the assistants and understand the event log.</p>
+          </div>
+          <button type="button" className="help-close" aria-label="Close help" onClick={() => dialogRef.current?.close()}>×</button>
+        </div>
+        <div className="help-tabs" role="tablist" aria-label="Help topics">
+          <button id="help-tab-assistants" type="button" role="tab" aria-selected={tab === 'assistants'} aria-controls="help-panel-assistants" tabIndex={tab === 'assistants' ? 0 : -1} className={tab === 'assistants' ? 'help-tab active' : 'help-tab'} onClick={() => onTabChange('assistants')} onKeyDown={selectTab}>Assistants</button>
+          <button id="help-tab-project" type="button" role="tab" aria-selected={tab === 'project'} aria-controls="help-panel-project" tabIndex={tab === 'project' ? 0 : -1} className={tab === 'project' ? 'help-tab active' : 'help-tab'} onClick={() => onTabChange('project')} onKeyDown={selectTab}>Project Overview</button>
+        </div>
+        <section id="help-panel-assistants" role="tabpanel" aria-labelledby="help-tab-assistants" className="help-content" hidden={tab !== 'assistants'}>
+          <div className="help-section">
+            <div className="help-section-title"><h3>General Assistant</h3><span>Assignment Tasks 3 &amp; 4</span></div>
+            <p className="help-subtitle">Process Analysis &amp; Trace Summarization</p>
+            <p>Explore the insurance claims process through natural-language questions. You can investigate claim activities, employee involvement, costs, and processing times, with findings presented through clear tables and interactive charts.</p>
+            <p>You can also examine individual claims, follow their sequence of activities, and receive detailed summaries highlighting potential bottlenecks, unusual delays, and opportunities for process improvement.</p>
+            <p><strong>How it works:</strong> The assistant uses read-only Python analysis tools to retrieve and calculate information directly from the original event log. The LLM interprets the results and explains them in natural language, while the interface presents the corresponding visualizations.</p>
+          </div>
+          <div className="help-section">
+            <div className="help-section-title"><h3>Timestamp Corrections</h3><span>Assignment Task 5</span></div>
+            <p className="help-subtitle">Statistical Analysis &amp; Machine Learning</p>
+            <p>Investigate and correct missing, incomplete, and out-of-order timestamps through two approaches: Statistical Analysis and Random Forest machine learning.</p>
+            <p>You can interact with either GPT-6 Luna or Claude Haiku 5.5 to examine detected errors, request corrections, and explore the reasoning behind each method. Results are presented through side-by-side timestamp comparisons and validation reports, with corrected event logs available for download in CSV and XES formats.</p>
+            <p><strong>How it works:</strong> The selected LLM communicates with dedicated Python tools that execute the statistical and machine-learning methods. The assistant interprets and explains their results, while the interface organizes the findings into structured comparisons, validation tables, and downloadable files.</p>
+          </div>
+        </section>
+        <section id="help-panel-project" role="tabpanel" aria-labelledby="help-tab-project" className="help-content" hidden={tab !== 'project'}>
+          <div className="help-section">
+            <h3>Project Overview</h3>
+            <p>BPM-GenAI is an interactive application for analyzing an insurance claims process using <strong>Process Mining</strong> and <strong>Generative AI</strong>. It works with a synthetic event log representing how insurance claims progress from registration to closure.</p>
+          </div>
+          <div className="help-section">
+            <h3>Understanding the Data</h3>
+            <p>The dataset contains <strong>100 insurance claims and 500 recorded events</strong>, with each claim following five activities:</p>
+            <p className="help-process">Register Claim → Verify Documents → Evaluate Claim → Approve Claim → Close Claim</p>
+            <p>Each event contains five attributes:</p>
+            <ul className="help-fields">
+              <li><strong>CaseID:</strong> Identifies the insurance claim to which the event belongs.</li>
+              <li><strong>Activity:</strong> The step performed in the claims process.</li>
+              <li><strong>Timestamp:</strong> The recorded date and time of the activity.</li>
+              <li><strong>User:</strong> The employee associated with the activity.</li>
+              <li><strong>Cost:</strong> The recorded cost associated with that activity.</li>
+            </ul>
+            <p>A single claim consists of multiple events. For example, when examining the total cost of a claim, the application sums the costs of its individual activities.</p>
+          </div>
+          <div className="help-section">
+            <h3>Timestamps and Process Analysis</h3>
+            <p>Timestamps are used to establish the order of activities and measure the elapsed time between them. These measurements help identify unusually long intervals within the claims process.</p>
+            <p>The original event log contains <strong>15 timestamp inconsistencies</strong>: 5 missing timestamps, 5 incomplete timestamps, and 5 timestamps recorded out of order.</p>
+            <p>The application allows you to examine the original records alongside estimates generated through Statistical Analysis and Random Forest, making it possible to compare how the two approaches handle the same inconsistencies.</p>
+          </div>
+        </section>
+      </div>
+    </dialog>
+  )
 }
 
 function q5RequestHistory(conversation: Message[]) {
@@ -164,6 +243,8 @@ function App() {
   const [chatError, setChatError] = useState('')
   const [chatMode, setChatMode] = useState<ChatMode>('general')
   const [provider, setProvider] = useState<Provider>('openai')
+  const [helpTab, setHelpTab] = useState<HelpTab>('assistants')
+  const helpDialogRef = useRef<HTMLDialogElement>(null)
   const composerRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const activeRequest = useRef<AbortController | null>(null)
@@ -310,6 +391,10 @@ function App() {
               <option value="claude">Claude Haiku 5.5</option>
             </select>
           </div>
+          <button className="help-trigger" type="button" aria-label="Help" title="Help" onClick={() => {
+            setHelpTab('assistants')
+            helpDialogRef.current?.showModal()
+          }}>?</button>
           <button className="new-chat" type="button" onClick={newChat}>
             <Icon name="compose" />
             <span>New Chat</span>
@@ -317,10 +402,12 @@ function App() {
         </div>
       </header>
 
+      <HelpDialog dialogRef={helpDialogRef} tab={helpTab} onTabChange={setHelpTab} />
+
       <div className="conversation-scroll" ref={scrollRef}>
         {messages.length === 0 ? (
           <section className="empty-state" aria-labelledby="welcome-heading">
-            <span className="welcome-mark"><Icon name="activity" /></span>
+            <span className="welcome-mark"><Icon name="ring" /></span>
             <h2 id="welcome-heading">What would you like to analyze?</h2>
             <p>Ask about claims, process activities, and timestamp corrections.</p>
             <div className="suggestions">
