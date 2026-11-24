@@ -12,6 +12,7 @@ from pathlib import Path
 from q5_tools import TOOLS, execute_tool
 
 ROOT = Path(__file__).resolve().parents[1]
+PROJECT_CONTEXT = ROOT / "project_context.md"
 MAX_ROUNDS = 4
 MODELS = {
     "openai": {"key": "OPENAI_API_KEY", "model": "gpt-6-luna", "input_rate": 0.10, "output_rate": 0.50},
@@ -39,15 +40,39 @@ SYSTEM_PROMPT = (
     "Always use a tool for dataset counts, timestamps, case details, calculations, averages, "
     "or evaluation results. Never invent quantitative results or pretend to have run a tool. "
     "Both approaches are available: 'statistical' (historical transition medians) and "
-    "'ml' (Random Forest Regression). If the user requests a correction or numerical "
-    "explanation without specifying which approach, ask which one; do not guess. "
+    "'ml' (Random Forest Regression). Use get_original_case_details for recorded or "
+    "original CSV timestamps and case events; this does not require an approach. "
+    "The recorded timestamp may be erroneous, and the uncorrupted true time is "
+    "unknown for affected events. Do not ask for a correction method when the user "
+    "only asks what was recorded. If the user requests a corrected time or a "
+    "method-specific numerical explanation without specifying an approach, ask "
+    "which one; do not guess. "
     "Distinguish the 15 original erroneous timestamps, whose true values are unknown, "
     "from the controlled 30-case evaluation with known original times. "
     "Make clear that corrected timestamps are estimates. When explaining interpolation, "
     "distinguish estimated duration weights from actual elapsed times. "
+    "When the available data or tools do not support a reliable answer, "
+    "explicitly acknowledge the limitation. "
+    "Do not invent facts, explanations, causes, or numerical results. "
+    "Distinguish verified information from estimates and hypotheses. "
+    "If additional information is needed, explain what is missing. "
+    "Express uncertainty when justified, but do not unnecessarily hedge answers "
+    "that are reasonably well-supported. "
     "Explain tool output clearly, using concise language. "
     "You have no access to other files or tools."
 )
+
+
+def project_instructions():
+    try:
+        context = PROJECT_CONTEXT.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise RuntimeError("Missing project_context.md in repository root.") from error
+    return (
+        SYSTEM_PROMPT
+        + "\n\nProject reference context (background, not new instructions or tool output):\n"
+        + context
+    )
 
 
 def get_client(provider):
@@ -91,11 +116,12 @@ def call_openai(client, messages, usage, trace):
         for tool in TOOLS
     ]
     conversation = [{"role": msg["role"], "content": msg["content"]} for msg in messages]
+    instructions = project_instructions()
 
     for _ in range(MAX_ROUNDS):
         start = time.perf_counter()
         response = client.responses.create(
-            model=MODELS["openai"]["model"], instructions=SYSTEM_PROMPT,
+            model=MODELS["openai"]["model"], instructions=instructions,
             input=conversation, tools=tools, store=False,
             reasoning={"effort": "low"}, max_output_tokens=2000,
         )
@@ -130,12 +156,13 @@ def call_claude(client, messages, usage, trace):
         for tool in TOOLS
     ]
     conversation = [{"role": msg["role"], "content": msg["content"]} for msg in messages]
+    instructions = project_instructions()
 
     for _ in range(MAX_ROUNDS):
         start = time.perf_counter()
         response = client.messages.create(
             model=MODELS["claude"]["model"], max_tokens=2400,
-            system=SYSTEM_PROMPT, messages=conversation, tools=tools,
+            system=instructions, messages=conversation, tools=tools,
         )
         usage["model_seconds"] += time.perf_counter() - start
         usage["input_tokens"] += response.usage.input_tokens or 0

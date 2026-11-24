@@ -7,6 +7,7 @@ from analysis_tools import (
     get_correction_explanation,
     get_error_summary,
     get_method_info,
+    get_original_case_details,
     run_correction,
 )
 
@@ -33,6 +34,27 @@ class AnalysisToolsTests(unittest.TestCase):
         self.assertEqual(result["corrected_events"], 1)
         self.assertEqual(result["corrections"][0]["activity"], "Approve Claim")
         self.assertEqual(result["corrections"][0]["original_timestamp"], "2026-09-05T13:55:00")
+
+    def test_original_case_details_without_correction(self):
+        case = get_original_case_details("Case_5")
+        self.assertEqual(len(case["events"]), 5)
+        approval = next(event for event in case["events"] if event["activity"] == "Approve Claim")
+        self.assertEqual(approval["recorded_timestamp"], "2026-09-05T13:55:00")
+        self.assertEqual(approval["user"], "User_E")
+        self.assertIn("No correction method", case["note"])
+        self.assertNotIn("approach", case)
+
+    def test_original_case_details_preserves_missing_and_truncated_values(self):
+        missing = get_original_case_details("Case_28")
+        event = next(event for event in missing["events"] if event["activity"] == "Verify Documents")
+        self.assertIsNone(event["recorded_timestamp"])
+        truncated = get_original_case_details("Case_13")
+        event = next(event for event in truncated["events"] if event["activity"] == "Evaluate Claim")
+        self.assertEqual(event["recorded_timestamp"], "2026-09-13T16")
+
+    def test_unknown_original_case(self):
+        with self.assertRaises(ValueError):
+            get_original_case_details("Case_999")
 
     def test_case_details(self):
         case = get_case_details("ml", "Case_5")

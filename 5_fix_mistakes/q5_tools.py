@@ -2,7 +2,8 @@
 
 from analysis_tools import (get_average_duration, get_case_details,
                             get_correction_explanation, get_error_summary,
-                            get_evaluation_metrics, get_method_info, run_correction)
+                            get_evaluation_metrics, get_method_info,
+                            get_original_case_details, run_correction)
 
 
 def make_tool(name, description, properties=None, required=None):
@@ -25,6 +26,9 @@ ISSUE = {"type": "string", "enum": ["overall", "missing", "truncated", "out_of_o
 
 TOOLS = [
     make_tool("get_error_summary", "Count the different kinds of detected timestamp errors."),
+    make_tool("get_original_case_details",
+              "Read the original CSV events, recorded timestamps, users and costs for a case without applying a correction method. Use for requests about original or logged values.",
+              {"case_id": CASE}, ["case_id"]),
     make_tool("run_correction", "Execute the actual timestamp correction method, optionally for one case.",
               {"approach": APPROACH, "case_id": CASE}, ["approach"]),
     make_tool("get_case_details", "Show every event and timestamp in one case after applying the chosen approach.",
@@ -41,6 +45,7 @@ TOOLS = [
 
 FUNCTIONS = {
     "get_error_summary": get_error_summary,
+    "get_original_case_details": get_original_case_details,
     "run_correction": run_correction,
     "get_case_details": get_case_details,
     "get_correction_explanation": get_correction_explanation,

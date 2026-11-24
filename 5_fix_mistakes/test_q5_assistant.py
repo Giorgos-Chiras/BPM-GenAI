@@ -76,11 +76,26 @@ class Q5AssistantTests(unittest.TestCase):
         openai_prompt = openai_client.responses.requests[0]["instructions"]
         claude_prompt = claude_client.messages.requests[0]["system"]
         self.assertEqual(openai_prompt, claude_prompt)
+        self.assertIn("BPM-GenAI is a project combining Process Mining and Generative AI.", openai_prompt)
+        self.assertIn("17.94 minutes (tuned Random Forest)", openai_prompt)
         self.assertIn("Be moderately permissive", openai_prompt)
         self.assertIn("decline clearly unrelated requests", openai_prompt)
         self.assertIn("unrelated aside should not", openai_prompt)
         self.assertIn("Use conversation history", openai_prompt)
         self.assertIn("Always use a tool", openai_prompt)
+        self.assertIn("get_original_case_details", openai_prompt)
+        self.assertIn("Do not ask for a correction method", openai_prompt)
+        self.assertIn("When the available data or tools do not support a reliable answer, "
+                      "explicitly acknowledge the limitation.", openai_prompt)
+        self.assertIn("Do not invent facts, explanations, causes, or numerical results.",
+                      openai_prompt)
+        self.assertIn("Express uncertainty when justified, but do not unnecessarily "
+                      "hedge answers that are reasonably well-supported.", openai_prompt)
+
+    def test_project_context_file_is_required(self):
+        with patch("llm_assistant.Path.read_text", side_effect=FileNotFoundError("missing")):
+            with self.assertRaisesRegex(RuntimeError, "Missing project_context.md"):
+                llm_assistant.ask(self.history, "claude", FakeClaude())
 
     def test_token_counts_include_both_rounds(self):
         with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
@@ -130,6 +145,28 @@ class Q5AssistantTests(unittest.TestCase):
 
     def test_invalid_approach_rejected(self):
         self.assertIn("error", q5_tools.execute_tool("run_correction", {"approach": "imaginary"}))
+
+    def test_raw_case_tool_needs_only_case_id(self):
+        tool = next(item for item in q5_tools.TOOLS
+                    if item["name"] == "get_original_case_details")
+        self.assertEqual(tool["parameters"]["required"], ["case_id"])
+        self.assertEqual(set(tool["parameters"]["properties"]), {"case_id"})
+        result = q5_tools.execute_tool("get_original_case_details", {"case_id": "Case_5"})
+        self.assertEqual(result["events"][3]["recorded_timestamp"], "2026-09-05T13:55:00")
+        self.assertIn("error", q5_tools.execute_tool("get_original_case_details", {}))
+        self.assertIn("error", q5_tools.execute_tool(
+            "get_original_case_details", {"case_id": "Case_5", "approach": "statistical"}))
+
+    def test_both_providers_advertise_raw_case_tool(self):
+        with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+            openai_client = FakeOpenAI()
+            claude_client = FakeClaude()
+            llm_assistant.ask(self.history, "openai", openai_client)
+            llm_assistant.ask(self.history, "claude", claude_client)
+        openai_names = {tool["name"] for tool in openai_client.responses.requests[0]["tools"]}
+        claude_names = {tool["name"] for tool in claude_client.messages.requests[0]["tools"]}
+        self.assertIn("get_original_case_details", openai_names)
+        self.assertIn("get_original_case_details", claude_names)
 
     def test_actual_tool_function_with_mock(self):
         with patch.dict(q5_tools.FUNCTIONS, {"get_error_summary": lambda: {"affected_events": 15}}):

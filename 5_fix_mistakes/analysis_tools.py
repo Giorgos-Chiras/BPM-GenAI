@@ -29,6 +29,29 @@ def event_details(row):
     }
 
 
+def get_original_case_details(case_id):
+    path = Path(__file__).resolve().parents[1] / "data/insurance_claims_log.csv"
+    data = pd.read_csv(path, dtype={"Timestamp": "string"})
+    case = data[data["CaseID"] == case_id]
+
+    if case.empty:
+        raise ValueError(f"Unknown case: {case_id}")
+
+    return {
+        "case_id": case_id,
+        "events": [
+            {
+                "activity": str(row["Activity"]),
+                "recorded_timestamp": None if pd.isna(row["Timestamp"]) else str(row["Timestamp"]),
+                "user": str(row["User"]),
+                "cost": int(row["Cost"]),
+            }
+            for _, row in case.iterrows()
+        ],
+        "note": "These are recorded CSV values, not verified true event times. No correction method was applied.",
+    }
+
+
 def get_error_summary():
     data = load_results("statistical")
     issues = data.loc[data["Issue"] != "", "Issue"].value_counts()
