@@ -1,0 +1,1376 @@
+fold,case_id,issue,model,error_minutes
+1,Case_11,missing,Median by activity,36.5
+1,Case_11,missing,Ridge (activities),34.05
+1,Case_11,missing,Ridge (all features),27.366666666666667
+1,Case_11,missing,Random Forest,9.416666666666666
+1,Case_11,missing,Gradient Boosting,8.333333333333334
+1,Case_26,truncated,Median by activity,41.5
+1,Case_26,truncated,Ridge (activities),39.05
+1,Case_26,truncated,Ridge (all features),32.733333333333334
+1,Case_26,truncated,Random Forest,16.216666666666665
+1,Case_26,truncated,Gradient Boosting,12.916666666666666
+1,Case_27,out_of_order,Median by activity,-35.18333333333333
+1,Case_27,out_of_order,Ridge (activities),-37.7
+1,Case_27,out_of_order,Ridge (all features),-36.86666666666667
+1,Case_27,out_of_order,Random Forest,-23.633333333333333
+1,Case_27,out_of_order,Gradient Boosting,-29.566666666666666
+1,Case_41,missing,Median by activity,-0.15
+1,Case_41,missing,Ridge (activities),-1.9333333333333333
+1,Case_41,missing,Ridge (all features),4.05
+1,Case_41,missing,Random Forest,-3.816666666666667
+1,Case_41,missing,Gradient Boosting,-6.833333333333333
+1,Case_50,truncated,Median by activity,8.533333333333333
+1,Case_50,truncated,Ridge (activities),5.766666666666667
+1,Case_50,truncated,Ridge (all features),-23.0
+1,Case_50,truncated,Random Forest,-2.65
+1,Case_50,truncated,Gradient Boosting,7.283333333333333
+1,Case_55,out_of_order,Median by activity,-25.65
+1,Case_55,out_of_order,Ridge (activities),-26.283333333333335
+1,Case_55,out_of_order,Ridge (all features),-19.666666666666668
+1,Case_55,out_of_order,Random Forest,-20.116666666666667
+1,Case_55,out_of_order,Gradient Boosting,-22.816666666666666
+1,Case_56,missing,Median by activity,6.0
+1,Case_56,missing,Ridge (activities),8.616666666666667
+1,Case_56,missing,Ridge (all features),26.4
+1,Case_56,missing,Random Forest,22.3
+1,Case_56,missing,Gradient Boosting,21.0
+1,Case_74,truncated,Median by activity,16.0
+1,Case_74,truncated,Ridge (activities),16.0
+1,Case_74,truncated,Ridge (all features),16.0
+1,Case_74,truncated,Random Forest,16.0
+1,Case_74,truncated,Gradient Boosting,16.0
+1,Case_79,out_of_order,Median by activity,-6.716666666666667
+1,Case_79,out_of_order,Ridge (activities),-9.216666666666667
+1,Case_79,out_of_order,Ridge (all features),-16.783333333333335
+1,Case_79,out_of_order,Random Forest,-15.0
+1,Case_79,out_of_order,Gradient Boosting,-14.866666666666667
+1,Case_89,missing,Median by activity,16.5
+1,Case_89,missing,Ridge (activities),14.05
+1,Case_89,missing,Ridge (all features),7.65
+1,Case_89,missing,Random Forest,16.166666666666668
+1,Case_89,missing,Gradient Boosting,18.083333333333332
+1,Case_96,truncated,Median by activity,-23.0
+1,Case_96,truncated,Ridge (activities),-23.0
+1,Case_96,truncated,Ridge (all features),-23.0
+1,Case_96,truncated,Random Forest,-23.0
+1,Case_96,truncated,Gradient Boosting,-23.0
+2,Case_9,missing,Median by activity,-30.0
+2,Case_9,missing,Ridge (activities),-31.233333333333334
+2,Case_9,missing,Ridge (all features),-37.733333333333334
+2,Case_9,missing,Random Forest,-35.233333333333334
+2,Case_9,missing,Gradient Boosting,-28.316666666666666
+2,Case_10,truncated,Median by activity,36.0
+2,Case_10,truncated,Ridge (activities),36.0
+2,Case_10,truncated,Ridge (all features),36.0
+2,Case_10,truncated,Random Forest,36.0
+2,Case_10,truncated,Gradient Boosting,36.0
+2,Case_12,out_of_order,Median by activity,-27.916666666666668
+2,Case_12,out_of_order,Ridge (activities),-29.566666666666666
+2,Case_12,out_of_order,Ridge (all features),-24.35
+2,Case_12,out_of_order,Random Forest,-30.933333333333334
+2,Case_12,out_of_order,Gradient Boosting,-33.766666666666666
+2,Case_21,missing,Median by activity,-29.833333333333332
+2,Case_21,missing,Ridge (activities),-31.283333333333335
+2,Case_21,missing,Ridge (all features),-36.93333333333333
+2,Case_21,missing,Random Forest,-38.3
+2,Case_21,missing,Gradient Boosting,-32.6
+2,Case_35,truncated,Median by activity,-12.7
+2,Case_35,truncated,Ridge (activities),-14.45
+2,Case_35,truncated,Ridge (all features),-20.0
+2,Case_35,truncated,Random Forest,-19.2
+2,Case_35,truncated,Gradient Boosting,-19.15
+2,Case_51,out_of_order,Median by activity,-15.766666666666667
+2,Case_51,out_of_order,Ridge (activities),-15.266666666666667
+2,Case_51,out_of_order,Ridge (all features),-11.616666666666667
+2,Case_51,out_of_order,Random Forest,-20.483333333333334
+2,Case_51,out_of_order,Gradient Boosting,-18.733333333333334
+2,Case_58,missing,Median by activity,11.5
+2,Case_58,missing,Ridge (activities),12.9
+2,Case_58,missing,Ridge (all features),15.183333333333334
+2,Case_58,missing,Random Forest,15.566666666666666
+2,Case_58,missing,Gradient Boosting,20.216666666666665
+2,Case_59,truncated,Median by activity,7.0
+2,Case_59,truncated,Ridge (activities),7.0
+2,Case_59,truncated,Ridge (all features),7.0
+2,Case_59,truncated,Random Forest,7.0
+2,Case_59,truncated,Gradient Boosting,-10.533333333333333
+2,Case_82,out_of_order,Median by activity,-0.8833333333333333
+2,Case_82,out_of_order,Ridge (activities),1.9
+2,Case_82,out_of_order,Ridge (all features),1.6333333333333333
+2,Case_82,out_of_order,Random Forest,8.616666666666667
+2,Case_82,out_of_order,Gradient Boosting,-0.55
+2,Case_85,missing,Median by activity,-16.0
+2,Case_85,missing,Ridge (activities),-17.233333333333334
+2,Case_85,missing,Ridge (all features),-30.016666666666666
+2,Case_85,missing,Random Forest,0.26666666666666666
+2,Case_85,missing,Gradient Boosting,6.516666666666667
+2,Case_86,truncated,Median by activity,-17.0
+2,Case_86,truncated,Ridge (activities),2.7666666666666666
+2,Case_86,truncated,Ridge (all features),3.5
+2,Case_86,truncated,Random Forest,-17.0
+2,Case_86,truncated,Gradient Boosting,-17.0
+3,Case_2,missing,Median by activity,-32.0
+3,Case_2,missing,Ridge (activities),-31.466666666666665
+3,Case_2,missing,Ridge (all features),-35.7
+3,Case_2,missing,Random Forest,-30.183333333333334
+3,Case_2,missing,Gradient Boosting,-27.5
+3,Case_22,truncated,Median by activity,33.0
+3,Case_22,truncated,Ridge (activities),33.0
+3,Case_22,truncated,Ridge (all features),13.65
+3,Case_22,truncated,Random Forest,3.466666666666667
+3,Case_22,truncated,Gradient Boosting,7.083333333333333
+3,Case_25,out_of_order,Median by activity,9.533333333333333
+3,Case_25,out_of_order,Ridge (activities),7.25
+3,Case_25,out_of_order,Ridge (all features),-0.85
+3,Case_25,out_of_order,Random Forest,3.3666666666666667
+3,Case_25,out_of_order,Gradient Boosting,8.366666666666667
+3,Case_30,missing,Median by activity,35.016666666666666
+3,Case_30,missing,Ridge (activities),32.18333333333333
+3,Case_30,missing,Ridge (all features),38.483333333333334
+3,Case_30,missing,Random Forest,28.816666666666666
+3,Case_30,missing,Gradient Boosting,34.266666666666666
+3,Case_32,truncated,Median by activity,-14.2
+3,Case_32,truncated,Ridge (activities),-7.516666666666667
+3,Case_32,truncated,Ridge (all features),-11.283333333333333
+3,Case_32,truncated,Random Forest,-12.983333333333333
+3,Case_32,truncated,Gradient Boosting,-2.2666666666666666
+3,Case_48,out_of_order,Median by activity,-14.833333333333334
+3,Case_48,out_of_order,Ridge (activities),-14.166666666666666
+3,Case_48,out_of_order,Ridge (all features),-8.183333333333334
+3,Case_48,out_of_order,Random Forest,-11.366666666666667
+3,Case_48,out_of_order,Gradient Boosting,-8.516666666666667
+3,Case_49,missing,Median by activity,43.5
+3,Case_49,missing,Ridge (activities),43.166666666666664
+3,Case_49,missing,Ridge (all features),50.18333333333333
+3,Case_49,missing,Random Forest,46.13333333333333
+3,Case_49,missing,Gradient Boosting,51.083333333333336
+3,Case_54,truncated,Median by activity,17.5
+3,Case_54,truncated,Ridge (activities),17.166666666666668
+3,Case_54,truncated,Ridge (all features),13.8
+3,Case_54,truncated,Random Forest,13.266666666666667
+3,Case_54,truncated,Gradient Boosting,12.6
+3,Case_68,out_of_order,Median by activity,-25.633333333333333
+3,Case_68,out_of_order,Ridge (activities),-27.85
+3,Case_68,out_of_order,Ridge (all features),-21.166666666666668
+3,Case_68,out_of_order,Random Forest,-30.15
+3,Case_68,out_of_order,Gradient Boosting,-32.38333333333333
+3,Case_88,missing,Median by activity,41.0
+3,Case_88,missing,Ridge (activities),41.53333333333333
+3,Case_88,missing,Ridge (all features),47.6
+3,Case_88,missing,Random Forest,41.53333333333333
+3,Case_88,missing,Gradient Boosting,43.96666666666667
+3,Case_99,truncated,Median by activity,-5.0
+3,Case_99,truncated,Ridge (activities),-4.466666666666667
+3,Case_99,truncated,Ridge (all features),-4.25
+3,Case_99,truncated,Random Forest,0.4
+3,Case_99,truncated,Gradient Boosting,0.2
+4,Case_3,missing,Median by activity,-6.0
+4,Case_3,missing,Ridge (activities),0.016666666666666666
+4,Case_3,missing,Ridge (all features),1.2333333333333334
+4,Case_3,missing,Random Forest,-16.4
+4,Case_3,missing,Gradient Boosting,-13.9
+4,Case_8,truncated,Median by activity,-38.0
+4,Case_8,truncated,Ridge (activities),-31.983333333333334
+4,Case_8,truncated,Ridge (all features),-33.25
+4,Case_8,truncated,Random Forest,-5.0
+4,Case_8,truncated,Gradient Boosting,-5.0
+4,Case_43,out_of_order,Median by activity,3.9166666666666665
+4,Case_43,out_of_order,Ridge (activities),2.783333333333333
+4,Case_43,out_of_order,Ridge (all features),3.25
+4,Case_43,out_of_order,Random Forest,5.3
+4,Case_43,out_of_order,Gradient Boosting,4.733333333333333
+4,Case_47,missing,Median by activity,28.083333333333332
+4,Case_47,missing,Ridge (activities),27.216666666666665
+4,Case_47,missing,Ridge (all features),23.383333333333333
+4,Case_47,missing,Random Forest,28.533333333333335
+4,Case_47,missing,Gradient Boosting,27.233333333333334
+4,Case_53,truncated,Median by activity,7.483333333333333
+4,Case_53,truncated,Ridge (activities),7.016666666666667
+4,Case_53,truncated,Ridge (all features),7.3
+4,Case_53,truncated,Random Forest,8.333333333333334
+4,Case_53,truncated,Gradient Boosting,10.0
+4,Case_62,out_of_order,Median by activity,-16.516666666666666
+4,Case_62,out_of_order,Ridge (activities),-16.083333333333332
+4,Case_62,out_of_order,Ridge (all features),-15.483333333333333
+4,Case_62,out_of_order,Random Forest,-14.05
+4,Case_62,out_of_order,Gradient Boosting,-15.65
+4,Case_66,missing,Median by activity,3.0
+4,Case_66,missing,Ridge (activities),2.716666666666667
+4,Case_66,missing,Ridge (all features),7.866666666666666
+4,Case_66,missing,Random Forest,1.1333333333333333
+4,Case_66,missing,Gradient Boosting,2.183333333333333
+4,Case_72,truncated,Median by activity,10.0
+4,Case_72,truncated,Ridge (activities),10.0
+4,Case_72,truncated,Ridge (all features),10.0
+4,Case_72,truncated,Random Forest,10.0
+4,Case_72,truncated,Gradient Boosting,10.0
+4,Case_73,out_of_order,Median by activity,-6.866666666666666
+4,Case_73,out_of_order,Ridge (activities),-7.966666666666667
+4,Case_73,out_of_order,Ridge (all features),-2.35
+4,Case_73,out_of_order,Random Forest,-4.083333333333333
+4,Case_73,out_of_order,Gradient Boosting,-10.383333333333333
+4,Case_80,missing,Median by activity,-8.0
+4,Case_80,missing,Ridge (activities),-1.9833333333333334
+4,Case_80,missing,Ridge (all features),-5.85
+4,Case_80,missing,Random Forest,-3.1333333333333333
+4,Case_80,missing,Gradient Boosting,1.2166666666666666
+4,Case_91,truncated,Median by activity,-25.0
+4,Case_91,truncated,Ridge (activities),-18.983333333333334
+4,Case_91,truncated,Ridge (all features),-13.683333333333334
+4,Case_91,truncated,Random Forest,-21.783333333333335
+4,Case_91,truncated,Gradient Boosting,-16.3
+5,Case_17,missing,Median by activity,-34.0
+5,Case_17,missing,Ridge (activities),-26.166666666666668
+5,Case_17,missing,Ridge (all features),-25.666666666666668
+5,Case_17,missing,Random Forest,-40.38333333333333
+5,Case_17,missing,Gradient Boosting,-34.93333333333333
+5,Case_24,truncated,Median by activity,-19.0
+5,Case_24,truncated,Ridge (activities),-11.166666666666666
+5,Case_24,truncated,Ridge (all features),-8.7
+5,Case_24,truncated,Random Forest,-8.316666666666666
+5,Case_24,truncated,Gradient Boosting,-4.85
+5,Case_29,out_of_order,Median by activity,14.733333333333333
+5,Case_29,out_of_order,Ridge (activities),16.6
+5,Case_29,out_of_order,Ridge (all features),20.933333333333334
+5,Case_29,out_of_order,Random Forest,26.4
+5,Case_29,out_of_order,Gradient Boosting,29.633333333333333
+5,Case_39,missing,Median by activity,12.183333333333334
+5,Case_39,missing,Ridge (activities),10.766666666666667
+5,Case_39,missing,Ridge (all features),14.016666666666667
+5,Case_39,missing,Random Forest,9.383333333333333
+5,Case_39,missing,Gradient Boosting,13.866666666666667
+5,Case_42,truncated,Median by activity,8.916666666666666
+5,Case_42,truncated,Ridge (activities),7.283333333333333
+5,Case_42,truncated,Ridge (all features),17.2
+5,Case_42,truncated,Random Forest,4.1
+5,Case_42,truncated,Gradient Boosting,-4.566666666666666
+5,Case_45,out_of_order,Median by activity,0.6833333333333333
+5,Case_45,out_of_order,Ridge (activities),-0.3
+5,Case_45,out_of_order,Ridge (all features),-2.433333333333333
+5,Case_45,out_of_order,Random Forest,-0.6333333333333333
+5,Case_45,out_of_order,Gradient Boosting,0.06666666666666667
+5,Case_52,missing,Median by activity,18.5
+5,Case_52,missing,Ridge (activities),19.85
+5,Case_52,missing,Ridge (all features),23.483333333333334
+5,Case_52,missing,Random Forest,18.966666666666665
+5,Case_52,missing,Gradient Boosting,15.2
+5,Case_69,truncated,Median by activity,42.5
+5,Case_69,truncated,Ridge (activities),43.85
+5,Case_69,truncated,Ridge (all features),50.416666666666664
+5,Case_69,truncated,Random Forest,53.85
+5,Case_69,truncated,Gradient Boosting,51.4
+5,Case_78,out_of_order,Median by activity,-8.366666666666667
+5,Case_78,out_of_order,Ridge (activities),-9.416666666666666
+5,Case_78,out_of_order,Ridge (all features),-5.916666666666667
+5,Case_78,out_of_order,Random Forest,-6.1
+5,Case_78,out_of_order,Gradient Boosting,-7.883333333333334
+5,Case_92,missing,Median by activity,-56.0
+5,Case_92,missing,Ridge (activities),-48.166666666666664
+5,Case_92,missing,Ridge (all features),-59.93333333333333
+5,Case_92,missing,Random Forest,-68.35
+5,Case_92,missing,Gradient Boosting,-67.7
+5,Case_100,truncated,Median by activity,20.0
+5,Case_100,truncated,Ridge (activities),-14.166666666666666
+5,Case_100,truncated,Ridge (all features),-2.0833333333333335
+5,Case_100,truncated,Random Forest,-9.783333333333333
+5,Case_100,truncated,Gradient Boosting,-4.1
+6,Case_8,missing,Median by activity,-38.0
+6,Case_8,missing,Ridge (activities),-31.916666666666668
+6,Case_8,missing,Ridge (all features),-32.93333333333333
+6,Case_8,missing,Random Forest,-52.9
+6,Case_8,missing,Gradient Boosting,-49.96666666666667
+6,Case_10,truncated,Median by activity,36.0
+6,Case_10,truncated,Ridge (activities),36.0
+6,Case_10,truncated,Ridge (all features),36.0
+6,Case_10,truncated,Random Forest,36.0
+6,Case_10,truncated,Gradient Boosting,36.0
+6,Case_24,out_of_order,Median by activity,4.883333333333334
+6,Case_24,out_of_order,Ridge (activities),4.916666666666667
+6,Case_24,out_of_order,Ridge (all features),0.31666666666666665
+6,Case_24,out_of_order,Random Forest,3.283333333333333
+6,Case_24,out_of_order,Gradient Boosting,6.2
+6,Case_25,missing,Median by activity,5.866666666666666
+6,Case_25,missing,Ridge (activities),5.883333333333334
+6,Case_25,missing,Ridge (all features),0.5666666666666667
+6,Case_25,missing,Random Forest,6.083333333333333
+6,Case_25,missing,Gradient Boosting,5.35
+6,Case_66,truncated,Median by activity,-7.083333333333333
+6,Case_66,truncated,Ridge (activities),-7.05
+6,Case_66,truncated,Ridge (all features),-2.183333333333333
+6,Case_66,truncated,Random Forest,-19.216666666666665
+6,Case_66,truncated,Gradient Boosting,-20.15
+6,Case_68,out_of_order,Median by activity,17.733333333333334
+6,Case_68,out_of_order,Ridge (activities),18.383333333333333
+6,Case_68,out_of_order,Ridge (all features),18.366666666666667
+6,Case_68,out_of_order,Random Forest,23.25
+6,Case_68,out_of_order,Gradient Boosting,19.1
+6,Case_73,missing,Median by activity,17.0
+6,Case_73,missing,Ridge (activities),15.883333333333333
+6,Case_73,missing,Ridge (all features),8.25
+6,Case_73,missing,Random Forest,10.883333333333333
+6,Case_73,missing,Gradient Boosting,4.066666666666666
+6,Case_78,truncated,Median by activity,-38.0
+6,Case_78,truncated,Ridge (activities),-38.0
+6,Case_78,truncated,Ridge (all features),-38.0
+6,Case_78,truncated,Random Forest,-38.0
+6,Case_78,truncated,Gradient Boosting,-38.0
+6,Case_80,out_of_order,Median by activity,-21.55
+6,Case_80,out_of_order,Ridge (activities),-21.533333333333335
+6,Case_80,out_of_order,Ridge (all features),-16.433333333333334
+6,Case_80,out_of_order,Random Forest,-24.366666666666667
+6,Case_80,out_of_order,Gradient Boosting,-22.5
+6,Case_88,missing,Median by activity,33.0
+6,Case_88,missing,Ridge (activities),39.083333333333336
+6,Case_88,missing,Ridge (all features),45.61666666666667
+6,Case_88,missing,Random Forest,35.63333333333333
+6,Case_88,missing,Gradient Boosting,40.56666666666667
+6,Case_99,truncated,Median by activity,-13.0
+6,Case_99,truncated,Ridge (activities),-6.916666666666667
+6,Case_99,truncated,Ridge (all features),-6.383333333333334
+6,Case_99,truncated,Random Forest,-1.15
+6,Case_99,truncated,Gradient Boosting,-4.333333333333333
+7,Case_2,missing,Median by activity,-32.0
+7,Case_2,missing,Ridge (activities),-33.0
+7,Case_2,missing,Ridge (all features),-40.65
+7,Case_2,missing,Random Forest,-40.53333333333333
+7,Case_2,missing,Gradient Boosting,-30.733333333333334
+7,Case_21,truncated,Median by activity,28.0
+7,Case_21,truncated,Ridge (activities),27.0
+7,Case_21,truncated,Ridge (all features),29.566666666666666
+7,Case_21,truncated,Random Forest,11.333333333333334
+7,Case_21,truncated,Gradient Boosting,16.083333333333332
+7,Case_39,out_of_order,Median by activity,12.083333333333334
+7,Case_39,out_of_order,Ridge (activities),10.3
+7,Case_39,out_of_order,Ridge (all features),6.683333333333334
+7,Case_39,out_of_order,Random Forest,4.633333333333334
+7,Case_39,out_of_order,Gradient Boosting,13.65
+7,Case_41,missing,Median by activity,-0.15
+7,Case_41,missing,Ridge (activities),-1.2166666666666666
+7,Case_41,missing,Ridge (all features),6.25
+7,Case_41,missing,Random Forest,-2.0
+7,Case_41,missing,Gradient Boosting,-3.3
+7,Case_43,truncated,Median by activity,4.45
+7,Case_43,truncated,Ridge (activities),2.7
+7,Case_43,truncated,Ridge (all features),3.6333333333333333
+7,Case_43,truncated,Random Forest,14.333333333333334
+7,Case_43,truncated,Gradient Boosting,7.05
+7,Case_47,out_of_order,Median by activity,-6.583333333333333
+7,Case_47,out_of_order,Ridge (activities),-8.066666666666666
+7,Case_47,out_of_order,Ridge (all features),-4.833333333333333
+7,Case_47,out_of_order,Random Forest,-7.966666666666667
+7,Case_47,out_of_order,Gradient Boosting,-10.283333333333333
+7,Case_50,missing,Median by activity,-16.0
+7,Case_50,missing,Ridge (activities),-12.95
+7,Case_50,missing,Ridge (all features),-13.45
+7,Case_50,missing,Random Forest,-7.033333333333333
+7,Case_50,missing,Gradient Boosting,-13.3
+7,Case_53,truncated,Median by activity,-10.0
+7,Case_53,truncated,Ridge (activities),-6.95
+7,Case_53,truncated,Ridge (all features),-7.116666666666666
+7,Case_53,truncated,Random Forest,-10.9
+7,Case_53,truncated,Gradient Boosting,-6.033333333333333
+7,Case_56,out_of_order,Median by activity,31.266666666666666
+7,Case_56,out_of_order,Ridge (activities),29.683333333333334
+7,Case_56,out_of_order,Ridge (all features),33.86666666666667
+7,Case_56,out_of_order,Random Forest,35.95
+7,Case_56,out_of_order,Gradient Boosting,32.13333333333333
+7,Case_69,missing,Median by activity,-38.0
+7,Case_69,missing,Ridge (activities),-39.0
+7,Case_69,missing,Ridge (all features),-26.75
+7,Case_69,missing,Random Forest,-36.0
+7,Case_69,missing,Gradient Boosting,-36.43333333333333
+7,Case_100,truncated,Median by activity,-9.0
+7,Case_100,truncated,Ridge (activities),-10.0
+7,Case_100,truncated,Ridge (all features),-7.9
+7,Case_100,truncated,Random Forest,-9.25
+7,Case_100,truncated,Gradient Boosting,-8.533333333333333
+8,Case_26,missing,Median by activity,36.0
+8,Case_26,missing,Ridge (activities),34.4
+8,Case_26,missing,Ridge (all features),28.866666666666667
+8,Case_26,missing,Random Forest,7.366666666666666
+8,Case_26,missing,Gradient Boosting,13.633333333333333
+8,Case_29,truncated,Median by activity,-42.0
+8,Case_29,truncated,Ridge (activities),-43.6
+8,Case_29,truncated,Ridge (all features),-42.55
+8,Case_29,truncated,Random Forest,-38.61666666666667
+8,Case_29,truncated,Gradient Boosting,-42.083333333333336
+8,Case_30,out_of_order,Median by activity,36.5
+8,Case_30,out_of_order,Ridge (activities),34.233333333333334
+8,Case_30,out_of_order,Ridge (all features),33.05
+8,Case_30,out_of_order,Random Forest,20.133333333333333
+8,Case_30,out_of_order,Gradient Boosting,23.916666666666668
+8,Case_42,missing,Median by activity,10.266666666666667
+8,Case_42,missing,Ridge (activities),7.55
+8,Case_42,missing,Ridge (all features),10.533333333333333
+8,Case_42,missing,Random Forest,-6.183333333333334
+8,Case_42,missing,Gradient Boosting,-4.85
+8,Case_45,truncated,Median by activity,7.383333333333334
+8,Case_45,truncated,Ridge (activities),5.516666666666667
+8,Case_45,truncated,Ridge (all features),6.35
+8,Case_45,truncated,Random Forest,11.483333333333333
+8,Case_45,truncated,Gradient Boosting,6.233333333333333
+8,Case_48,out_of_order,Median by activity,-14.616666666666667
+8,Case_48,out_of_order,Ridge (activities),-15.15
+8,Case_48,out_of_order,Ridge (all features),-11.733333333333333
+8,Case_48,out_of_order,Random Forest,-10.666666666666666
+8,Case_48,out_of_order,Gradient Boosting,-11.733333333333333
+8,Case_51,missing,Median by activity,37.0
+8,Case_51,missing,Ridge (activities),37.7
+8,Case_51,missing,Ridge (all features),32.43333333333333
+8,Case_51,missing,Random Forest,46.88333333333333
+8,Case_51,missing,Gradient Boosting,51.86666666666667
+8,Case_55,truncated,Median by activity,9.0
+8,Case_55,truncated,Ridge (activities),9.7
+8,Case_55,truncated,Ridge (all features),8.216666666666667
+8,Case_55,truncated,Random Forest,6.1
+8,Case_55,truncated,Gradient Boosting,1.5
+8,Case_91,out_of_order,Median by activity,14.383333333333333
+8,Case_91,out_of_order,Ridge (activities),12.9
+8,Case_91,out_of_order,Ridge (all features),7.533333333333333
+8,Case_91,out_of_order,Random Forest,8.0
+8,Case_91,out_of_order,Gradient Boosting,0.48333333333333334
+8,Case_92,missing,Median by activity,-44.0
+8,Case_92,missing,Ridge (activities),-45.6
+8,Case_92,missing,Ridge (all features),-52.233333333333334
+8,Case_92,missing,Random Forest,-43.78333333333333
+8,Case_92,missing,Gradient Boosting,-44.55
+8,Case_96,truncated,Median by activity,-23.0
+8,Case_96,truncated,Ridge (activities),-23.0
+8,Case_96,truncated,Ridge (all features),-23.0
+8,Case_96,truncated,Random Forest,-23.0
+8,Case_96,truncated,Gradient Boosting,-23.0
+9,Case_11,missing,Median by activity,36.5
+9,Case_11,missing,Ridge (activities),33.483333333333334
+9,Case_11,missing,Ridge (all features),26.8
+9,Case_11,missing,Random Forest,16.283333333333335
+9,Case_11,missing,Gradient Boosting,21.45
+9,Case_22,truncated,Median by activity,0.5
+9,Case_22,truncated,Ridge (activities),-2.5166666666666666
+9,Case_22,truncated,Ridge (all features),8.866666666666667
+9,Case_22,truncated,Random Forest,5.866666666666666
+9,Case_22,truncated,Gradient Boosting,2.466666666666667
+9,Case_35,out_of_order,Median by activity,-9.733333333333333
+9,Case_35,out_of_order,Ridge (activities),-12.516666666666667
+9,Case_35,out_of_order,Ridge (all features),-18.183333333333334
+9,Case_35,out_of_order,Random Forest,-13.216666666666667
+9,Case_35,out_of_order,Gradient Boosting,-14.466666666666667
+9,Case_49,missing,Median by activity,-29.733333333333334
+9,Case_49,missing,Ridge (activities),-32.31666666666667
+9,Case_49,missing,Ridge (all features),-33.43333333333333
+9,Case_49,missing,Random Forest,-37.36666666666667
+9,Case_49,missing,Gradient Boosting,-33.7
+9,Case_52,truncated,Median by activity,-29.0
+9,Case_52,truncated,Ridge (activities),-29.0
+9,Case_52,truncated,Ridge (all features),-29.0
+9,Case_52,truncated,Random Forest,-29.0
+9,Case_52,truncated,Gradient Boosting,-29.0
+9,Case_54,out_of_order,Median by activity,-1.2833333333333334
+9,Case_54,out_of_order,Ridge (activities),-0.016666666666666666
+9,Case_54,out_of_order,Ridge (all features),5.716666666666667
+9,Case_54,out_of_order,Random Forest,1.6166666666666667
+9,Case_54,out_of_order,Gradient Boosting,0.7
+9,Case_58,missing,Median by activity,16.5
+9,Case_58,missing,Ridge (activities),15.883333333333333
+9,Case_58,missing,Ridge (all features),17.916666666666668
+9,Case_58,missing,Random Forest,20.35
+9,Case_58,missing,Gradient Boosting,30.183333333333334
+9,Case_74,truncated,Median by activity,18.0
+9,Case_74,truncated,Ridge (activities),18.0
+9,Case_74,truncated,Ridge (all features),18.0
+9,Case_74,truncated,Random Forest,18.0
+9,Case_74,truncated,Gradient Boosting,18.0
+9,Case_82,out_of_order,Median by activity,-0.8833333333333333
+9,Case_82,out_of_order,Ridge (activities),1.8166666666666667
+9,Case_82,out_of_order,Ridge (all features),1.8166666666666667
+9,Case_82,out_of_order,Random Forest,4.533333333333333
+9,Case_82,out_of_order,Gradient Boosting,5.183333333333334
+9,Case_86,missing,Median by activity,8.5
+9,Case_86,missing,Ridge (activities),5.483333333333333
+9,Case_86,missing,Ridge (all features),6.133333333333334
+9,Case_86,missing,Random Forest,14.416666666666666
+9,Case_86,missing,Gradient Boosting,7.033333333333333
+9,Case_89,truncated,Median by activity,16.5
+9,Case_89,truncated,Ridge (activities),13.483333333333333
+9,Case_89,truncated,Ridge (all features),5.716666666666667
+9,Case_89,truncated,Random Forest,17.166666666666668
+9,Case_89,truncated,Gradient Boosting,16.283333333333335
+10,Case_3,missing,Median by activity,0.0
+10,Case_3,missing,Ridge (activities),0.21666666666666667
+10,Case_3,missing,Ridge (all features),-0.3333333333333333
+10,Case_3,missing,Random Forest,-14.9
+10,Case_3,missing,Gradient Boosting,-16.566666666666666
+10,Case_9,truncated,Median by activity,-32.0
+10,Case_9,truncated,Ridge (activities),-31.783333333333335
+10,Case_9,truncated,Ridge (all features),-32.733333333333334
+10,Case_9,truncated,Random Forest,-34.516666666666666
+10,Case_9,truncated,Gradient Boosting,-30.483333333333334
+10,Case_12,out_of_order,Median by activity,-24.833333333333332
+10,Case_12,out_of_order,Ridge (activities),-27.25
+10,Case_12,out_of_order,Ridge (all features),-27.116666666666667
+10,Case_12,out_of_order,Random Forest,-33.2
+10,Case_12,out_of_order,Gradient Boosting,-34.45
+10,Case_17,missing,Median by activity,26.016666666666666
+10,Case_17,missing,Ridge (activities),23.633333333333333
+10,Case_17,missing,Ridge (all features),26.916666666666668
+10,Case_17,missing,Random Forest,26.483333333333334
+10,Case_17,missing,Gradient Boosting,26.733333333333334
+10,Case_27,truncated,Median by activity,25.0
+10,Case_27,truncated,Ridge (activities),25.0
+10,Case_27,truncated,Ridge (all features),25.0
+10,Case_27,truncated,Random Forest,25.0
+10,Case_27,truncated,Gradient Boosting,25.0
+10,Case_32,out_of_order,Median by activity,-13.816666666666666
+10,Case_32,out_of_order,Ridge (activities),-21.333333333333332
+10,Case_32,out_of_order,Ridge (all features),-21.316666666666666
+10,Case_32,out_of_order,Random Forest,-29.316666666666666
+10,Case_32,out_of_order,Gradient Boosting,-28.166666666666668
+10,Case_59,missing,Median by activity,-29.5
+10,Case_59,missing,Ridge (activities),-29.166666666666668
+10,Case_59,missing,Ridge (all features),-27.8
+10,Case_59,missing,Random Forest,-15.383333333333333
+10,Case_59,missing,Gradient Boosting,-8.3
+10,Case_62,truncated,Median by activity,12.5
+10,Case_62,truncated,Ridge (activities),12.833333333333334
+10,Case_62,truncated,Ridge (all features),18.7
+10,Case_62,truncated,Random Forest,15.566666666666666
+10,Case_62,truncated,Gradient Boosting,15.483333333333333
+10,Case_72,out_of_order,Median by activity,22.966666666666665
+10,Case_72,out_of_order,Ridge (activities),21.516666666666666
+10,Case_72,out_of_order,Ridge (all features),22.35
+10,Case_72,out_of_order,Random Forest,21.95
+10,Case_72,out_of_order,Gradient Boosting,21.983333333333334
+10,Case_79,missing,Median by activity,28.0
+10,Case_79,missing,Ridge (activities),28.216666666666665
+10,Case_79,missing,Ridge (all features),38.666666666666664
+10,Case_79,missing,Random Forest,51.7
+10,Case_79,missing,Gradient Boosting,41.5
+10,Case_85,truncated,Median by activity,-18.0
+10,Case_85,truncated,Ridge (activities),-17.783333333333335
+10,Case_85,truncated,Ridge (all features),-23.216666666666665
+10,Case_85,truncated,Random Forest,2.1
+10,Case_85,truncated,Gradient Boosting,4.9
+11,Case_3,missing,Median by activity,6.5
+11,Case_3,missing,Ridge (activities),4.933333333333334
+11,Case_3,missing,Ridge (all features),8.0
+11,Case_3,missing,Random Forest,-5.083333333333333
+11,Case_3,missing,Gradient Boosting,-2.6166666666666667
+11,Case_11,truncated,Median by activity,1.0
+11,Case_11,truncated,Ridge (activities),1.0
+11,Case_11,truncated,Ridge (all features),1.0
+11,Case_11,truncated,Random Forest,10.333333333333334
+11,Case_11,truncated,Gradient Boosting,15.766666666666667
+11,Case_42,out_of_order,Median by activity,7.866666666666666
+11,Case_42,out_of_order,Ridge (activities),7.45
+11,Case_42,out_of_order,Ridge (all features),13.283333333333333
+11,Case_42,out_of_order,Random Forest,8.733333333333333
+11,Case_42,out_of_order,Gradient Boosting,6.083333333333333
+11,Case_52,missing,Median by activity,23.2
+11,Case_52,missing,Ridge (activities),23.0
+11,Case_52,missing,Ridge (all features),28.866666666666667
+11,Case_52,missing,Random Forest,25.033333333333335
+11,Case_52,missing,Gradient Boosting,25.233333333333334
+11,Case_53,truncated,Median by activity,7.366666666666666
+11,Case_53,truncated,Ridge (activities),7.233333333333333
+11,Case_53,truncated,Ridge (all features),5.55
+11,Case_53,truncated,Random Forest,6.833333333333333
+11,Case_53,truncated,Gradient Boosting,7.866666666666666
+11,Case_55,out_of_order,Median by activity,-28.5
+11,Case_55,out_of_order,Ridge (activities),-29.2
+11,Case_55,out_of_order,Ridge (all features),-21.216666666666665
+11,Case_55,out_of_order,Random Forest,-27.066666666666666
+11,Case_55,out_of_order,Gradient Boosting,-26.25
+11,Case_79,missing,Median by activity,-12.5
+11,Case_79,missing,Ridge (activities),-11.866666666666667
+11,Case_79,missing,Ridge (all features),-17.983333333333334
+11,Case_79,missing,Random Forest,-28.35
+11,Case_79,missing,Gradient Boosting,-20.716666666666665
+11,Case_82,truncated,Median by activity,-11.5
+11,Case_82,truncated,Ridge (activities),-0.48333333333333334
+11,Case_82,truncated,Ridge (all features),-11.533333333333333
+11,Case_82,truncated,Random Forest,11.05
+11,Case_82,truncated,Gradient Boosting,12.766666666666667
+11,Case_85,out_of_order,Median by activity,-3.183333333333333
+11,Case_85,out_of_order,Ridge (activities),-3.55
+11,Case_85,out_of_order,Ridge (all features),-21.4
+11,Case_85,out_of_order,Random Forest,-19.7
+11,Case_85,out_of_order,Gradient Boosting,-10.066666666666666
+11,Case_89,missing,Median by activity,16.5
+11,Case_89,missing,Ridge (activities),14.933333333333334
+11,Case_89,missing,Ridge (all features),4.3
+11,Case_89,missing,Random Forest,20.483333333333334
+11,Case_89,missing,Gradient Boosting,20.8
+11,Case_96,truncated,Median by activity,-19.0
+11,Case_96,truncated,Ridge (activities),-19.0
+11,Case_96,truncated,Ridge (all features),-19.0
+11,Case_96,truncated,Random Forest,-19.0
+11,Case_96,truncated,Gradient Boosting,-19.0
+12,Case_9,missing,Median by activity,-31.0
+12,Case_9,missing,Ridge (activities),-31.516666666666666
+12,Case_9,missing,Ridge (all features),-33.31666666666667
+12,Case_9,missing,Random Forest,-33.266666666666666
+12,Case_9,missing,Gradient Boosting,-29.35
+12,Case_24,truncated,Median by activity,-7.0
+12,Case_24,truncated,Ridge (activities),-7.516666666666667
+12,Case_24,truncated,Ridge (all features),-5.383333333333334
+12,Case_24,truncated,Random Forest,-12.766666666666667
+12,Case_24,truncated,Gradient Boosting,-8.183333333333334
+12,Case_26,out_of_order,Median by activity,9.45
+12,Case_26,out_of_order,Ridge (activities),7.766666666666667
+12,Case_26,out_of_order,Ridge (all features),-1.15
+12,Case_26,out_of_order,Random Forest,-5.483333333333333
+12,Case_26,out_of_order,Gradient Boosting,-21.216666666666665
+12,Case_30,missing,Median by activity,35.016666666666666
+12,Case_30,missing,Ridge (activities),32.88333333333333
+12,Case_30,missing,Ridge (all features),35.6
+12,Case_30,missing,Random Forest,27.383333333333333
+12,Case_30,missing,Gradient Boosting,28.016666666666666
+12,Case_32,truncated,Median by activity,-14.2
+12,Case_32,truncated,Ridge (activities),-7.216666666666667
+12,Case_32,truncated,Ridge (all features),-15.516666666666667
+12,Case_32,truncated,Random Forest,-14.15
+12,Case_32,truncated,Gradient Boosting,-7.666666666666667
+12,Case_35,out_of_order,Median by activity,6.15
+12,Case_35,out_of_order,Ridge (activities),5.816666666666666
+12,Case_35,out_of_order,Ridge (all features),8.616666666666667
+12,Case_35,out_of_order,Random Forest,5.883333333333334
+12,Case_35,out_of_order,Gradient Boosting,6.8
+12,Case_39,missing,Median by activity,-26.5
+12,Case_39,missing,Ridge (activities),-24.583333333333332
+12,Case_39,missing,Ridge (all features),-31.116666666666667
+12,Case_39,missing,Random Forest,-32.36666666666667
+12,Case_39,missing,Gradient Boosting,-49.483333333333334
+12,Case_41,truncated,Median by activity,20.0
+12,Case_41,truncated,Ridge (activities),20.0
+12,Case_41,truncated,Ridge (all features),20.0
+12,Case_41,truncated,Random Forest,20.0
+12,Case_41,truncated,Gradient Boosting,1.6166666666666667
+12,Case_54,out_of_order,Median by activity,16.9
+12,Case_54,out_of_order,Ridge (activities),15.8
+12,Case_54,out_of_order,Ridge (all features),10.566666666666666
+12,Case_54,out_of_order,Random Forest,7.833333333333333
+12,Case_54,out_of_order,Gradient Boosting,11.716666666666667
+12,Case_68,missing,Median by activity,20.0
+12,Case_68,missing,Ridge (activities),19.483333333333334
+12,Case_68,missing,Ridge (all features),26.666666666666668
+12,Case_68,missing,Random Forest,11.85
+12,Case_68,missing,Gradient Boosting,8.0
+12,Case_92,truncated,Median by activity,-44.0
+12,Case_92,truncated,Ridge (activities),-8.0
+12,Case_92,truncated,Ridge (all features),-8.0
+12,Case_92,truncated,Random Forest,-8.0
+12,Case_92,truncated,Gradient Boosting,-8.0
+13,Case_8,missing,Median by activity,-43.0
+13,Case_8,missing,Ridge (activities),-32.666666666666664
+13,Case_8,missing,Ridge (all features),-32.03333333333333
+13,Case_8,missing,Random Forest,-50.9
+13,Case_8,missing,Gradient Boosting,-46.266666666666666
+13,Case_22,truncated,Median by activity,32.0
+13,Case_22,truncated,Ridge (activities),32.0
+13,Case_22,truncated,Ridge (all features),2.95
+13,Case_22,truncated,Random Forest,0.23333333333333334
+13,Case_22,truncated,Gradient Boosting,32.0
+13,Case_29,out_of_order,Median by activity,14.733333333333333
+13,Case_29,out_of_order,Ridge (activities),16.85
+13,Case_29,out_of_order,Ridge (all features),23.95
+13,Case_29,out_of_order,Random Forest,32.65
+13,Case_29,out_of_order,Gradient Boosting,28.033333333333335
+13,Case_48,missing,Median by activity,10.45
+13,Case_48,missing,Ridge (activities),6.966666666666667
+13,Case_48,missing,Ridge (all features),7.2
+13,Case_48,missing,Random Forest,15.25
+13,Case_48,missing,Gradient Boosting,14.933333333333334
+13,Case_49,truncated,Median by activity,-29.45
+13,Case_49,truncated,Ridge (activities),-33.28333333333333
+13,Case_49,truncated,Ridge (all features),-36.083333333333336
+13,Case_49,truncated,Random Forest,-34.21666666666667
+13,Case_49,truncated,Gradient Boosting,-32.88333333333333
+13,Case_62,out_of_order,Median by activity,-18.183333333333334
+13,Case_62,out_of_order,Ridge (activities),-17.116666666666667
+13,Case_62,out_of_order,Ridge (all features),-18.766666666666666
+13,Case_62,out_of_order,Random Forest,-17.316666666666666
+13,Case_62,out_of_order,Gradient Boosting,-17.833333333333332
+13,Case_78,missing,Median by activity,38.5
+13,Case_78,missing,Ridge (activities),38.53333333333333
+13,Case_78,missing,Ridge (all features),37.55
+13,Case_78,missing,Random Forest,40.516666666666666
+13,Case_78,missing,Gradient Boosting,44.43333333333333
+13,Case_80,truncated,Median by activity,10.5
+13,Case_80,truncated,Ridge (activities),10.533333333333333
+13,Case_80,truncated,Ridge (all features),0.18333333333333332
+13,Case_80,truncated,Random Forest,12.883333333333333
+13,Case_80,truncated,Gradient Boosting,1.4666666666666666
+13,Case_86,out_of_order,Median by activity,-35.46666666666667
+13,Case_86,out_of_order,Ridge (activities),-39.0
+13,Case_86,out_of_order,Ridge (all features),-35.28333333333333
+13,Case_86,out_of_order,Random Forest,-25.616666666666667
+13,Case_86,out_of_order,Gradient Boosting,-33.71666666666667
+13,Case_88,missing,Median by activity,28.0
+13,Case_88,missing,Ridge (activities),38.333333333333336
+13,Case_88,missing,Ridge (all features),45.75
+13,Case_88,missing,Random Forest,44.916666666666664
+13,Case_88,missing,Gradient Boosting,40.93333333333333
+13,Case_99,truncated,Median by activity,-18.0
+13,Case_99,truncated,Ridge (activities),-7.666666666666667
+13,Case_99,truncated,Ridge (all features),-5.433333333333334
+13,Case_99,truncated,Random Forest,4.133333333333334
+13,Case_99,truncated,Gradient Boosting,-4.633333333333334
+14,Case_2,missing,Median by activity,-35.0
+14,Case_2,missing,Ridge (activities),-35.55
+14,Case_2,missing,Ridge (all features),-43.15
+14,Case_2,missing,Random Forest,-37.1
+14,Case_2,missing,Gradient Boosting,-32.68333333333333
+14,Case_27,truncated,Median by activity,-4.0
+14,Case_27,truncated,Ridge (activities),-4.0
+14,Case_27,truncated,Ridge (all features),-4.0
+14,Case_27,truncated,Random Forest,-39.75
+14,Case_27,truncated,Gradient Boosting,-4.0
+14,Case_43,out_of_order,Median by activity,4.95
+14,Case_43,out_of_order,Ridge (activities),2.183333333333333
+14,Case_43,out_of_order,Ridge (all features),1.1833333333333333
+14,Case_43,out_of_order,Random Forest,8.5
+14,Case_43,out_of_order,Gradient Boosting,3.65
+14,Case_45,missing,Median by activity,6.783333333333333
+14,Case_45,missing,Ridge (activities),4.566666666666666
+14,Case_45,missing,Ridge (all features),3.7666666666666666
+14,Case_45,missing,Random Forest,12.833333333333334
+14,Case_45,missing,Gradient Boosting,7.516666666666667
+14,Case_47,truncated,Median by activity,28.85
+14,Case_47,truncated,Ridge (activities),26.766666666666666
+14,Case_47,truncated,Ridge (all features),21.366666666666667
+14,Case_47,truncated,Random Forest,26.583333333333332
+14,Case_47,truncated,Gradient Boosting,26.516666666666666
+14,Case_50,out_of_order,Median by activity,2.1166666666666667
+14,Case_50,out_of_order,Ridge (activities),1.3333333333333333
+14,Case_50,out_of_order,Ridge (all features),3.9833333333333334
+14,Case_50,out_of_order,Random Forest,8.316666666666666
+14,Case_50,out_of_order,Gradient Boosting,5.683333333333334
+14,Case_59,missing,Median by activity,-31.0
+14,Case_59,missing,Ridge (activities),-28.2
+14,Case_59,missing,Ridge (all features),-25.233333333333334
+14,Case_59,missing,Random Forest,-13.083333333333334
+14,Case_59,missing,Gradient Boosting,-10.75
+14,Case_66,truncated,Median by activity,-2.0
+14,Case_66,truncated,Ridge (activities),0.8
+14,Case_66,truncated,Ridge (all features),6.316666666666666
+14,Case_66,truncated,Random Forest,6.4
+14,Case_66,truncated,Gradient Boosting,1.2666666666666666
+14,Case_72,out_of_order,Median by activity,23.683333333333334
+14,Case_72,out_of_order,Ridge (activities),22.15
+14,Case_72,out_of_order,Ridge (all features),22.766666666666666
+14,Case_72,out_of_order,Random Forest,23.883333333333333
+14,Case_72,out_of_order,Gradient Boosting,23.4
+14,Case_91,missing,Median by activity,-20.0
+14,Case_91,missing,Ridge (activities),-20.55
+14,Case_91,missing,Ridge (all features),-12.166666666666666
+14,Case_91,missing,Random Forest,-18.583333333333332
+14,Case_91,missing,Gradient Boosting,-12.05
+14,Case_100,truncated,Median by activity,-12.0
+14,Case_100,truncated,Ridge (activities),-12.55
+14,Case_100,truncated,Ridge (all features),-12.566666666666666
+14,Case_100,truncated,Random Forest,0.45
+14,Case_100,truncated,Gradient Boosting,-9.433333333333334
+15,Case_10,missing,Median by activity,-20.0
+15,Case_10,missing,Ridge (activities),-23.016666666666666
+15,Case_10,missing,Ridge (all features),-25.166666666666668
+15,Case_10,missing,Random Forest,-26.766666666666666
+15,Case_10,missing,Gradient Boosting,-26.966666666666665
+15,Case_12,truncated,Median by activity,26.0
+15,Case_12,truncated,Ridge (activities),22.983333333333334
+15,Case_12,truncated,Ridge (all features),8.0
+15,Case_12,truncated,Random Forest,8.0
+15,Case_12,truncated,Gradient Boosting,8.0
+15,Case_17,out_of_order,Median by activity,24.3
+15,Case_17,out_of_order,Ridge (activities),22.9
+15,Case_17,out_of_order,Ridge (all features),23.8
+15,Case_17,out_of_order,Random Forest,26.566666666666666
+15,Case_17,out_of_order,Gradient Boosting,24.95
+15,Case_21,missing,Median by activity,-28.65
+15,Case_21,missing,Ridge (activities),-29.916666666666668
+15,Case_21,missing,Ridge (all features),-31.133333333333333
+15,Case_21,missing,Random Forest,-35.0
+15,Case_21,missing,Gradient Boosting,-33.016666666666666
+15,Case_25,truncated,Median by activity,7.65
+15,Case_25,truncated,Ridge (activities),6.433333333333334
+15,Case_25,truncated,Ridge (all features),2.3666666666666667
+15,Case_25,truncated,Random Forest,2.716666666666667
+15,Case_25,truncated,Gradient Boosting,3.1333333333333333
+15,Case_51,out_of_order,Median by activity,-16.9
+15,Case_51,out_of_order,Ridge (activities),-16.483333333333334
+15,Case_51,out_of_order,Ridge (all features),-12.916666666666666
+15,Case_51,out_of_order,Random Forest,-23.133333333333333
+15,Case_51,out_of_order,Gradient Boosting,-21.383333333333333
+15,Case_56,missing,Median by activity,10.0
+15,Case_56,missing,Ridge (activities),9.4
+15,Case_56,missing,Ridge (all features),21.283333333333335
+15,Case_56,missing,Random Forest,26.816666666666666
+15,Case_56,missing,Gradient Boosting,16.75
+15,Case_58,truncated,Median by activity,14.0
+15,Case_58,truncated,Ridge (activities),13.4
+15,Case_58,truncated,Ridge (all features),15.05
+15,Case_58,truncated,Random Forest,13.183333333333334
+15,Case_58,truncated,Gradient Boosting,15.433333333333334
+15,Case_69,out_of_order,Median by activity,-1.45
+15,Case_69,out_of_order,Ridge (activities),-3.0833333333333335
+15,Case_69,out_of_order,Ridge (all features),-6.1
+15,Case_69,out_of_order,Random Forest,-3.2333333333333334
+15,Case_69,out_of_order,Gradient Boosting,2.15
+15,Case_73,missing,Median by activity,2.0
+15,Case_73,missing,Ridge (activities),-1.0166666666666666
+15,Case_73,missing,Ridge (all features),-8.1
+15,Case_73,missing,Random Forest,-6.4
+15,Case_73,missing,Gradient Boosting,-3.65
+15,Case_74,truncated,Median by activity,18.0
+15,Case_74,truncated,Ridge (activities),14.983333333333333
+15,Case_74,truncated,Ridge (all features),10.283333333333333
+15,Case_74,truncated,Random Forest,17.133333333333333
+15,Case_74,truncated,Gradient Boosting,22.8
+16,Case_9,missing,Median by activity,-33.0
+16,Case_9,missing,Ridge (activities),-31.916666666666668
+16,Case_9,missing,Ridge (all features),-32.55
+16,Case_9,missing,Random Forest,-30.55
+16,Case_9,missing,Gradient Boosting,-30.916666666666668
+16,Case_22,truncated,Median by activity,34.0
+16,Case_22,truncated,Ridge (activities),34.0
+16,Case_22,truncated,Ridge (all features),8.516666666666667
+16,Case_22,truncated,Random Forest,4.3
+16,Case_22,truncated,Gradient Boosting,2.933333333333333
+16,Case_27,out_of_order,Median by activity,-36.083333333333336
+16,Case_27,out_of_order,Ridge (activities),-37.68333333333333
+16,Case_27,out_of_order,Ridge (all features),-31.866666666666667
+16,Case_27,out_of_order,Random Forest,-25.783333333333335
+16,Case_27,out_of_order,Gradient Boosting,-28.083333333333332
+16,Case_30,missing,Median by activity,34.233333333333334
+16,Case_30,missing,Ridge (activities),32.4
+16,Case_30,missing,Ridge (all features),36.86666666666667
+16,Case_30,missing,Random Forest,26.283333333333335
+16,Case_30,missing,Gradient Boosting,35.766666666666666
+16,Case_35,truncated,Median by activity,-9.683333333333334
+16,Case_35,truncated,Ridge (activities),-11.533333333333333
+16,Case_35,truncated,Ridge (all features),-19.05
+16,Case_35,truncated,Random Forest,-14.066666666666666
+16,Case_35,truncated,Gradient Boosting,-17.55
+16,Case_45,out_of_order,Median by activity,2.9833333333333334
+16,Case_45,out_of_order,Ridge (activities),1.45
+16,Case_45,out_of_order,Ridge (all features),-3.933333333333333
+16,Case_45,out_of_order,Random Forest,-0.26666666666666666
+16,Case_45,out_of_order,Gradient Boosting,0.8
+16,Case_52,missing,Median by activity,15.0
+16,Case_52,missing,Ridge (activities),17.916666666666668
+16,Case_52,missing,Ridge (all features),14.433333333333334
+16,Case_52,missing,Random Forest,7.05
+16,Case_52,missing,Gradient Boosting,10.866666666666667
+16,Case_68,truncated,Median by activity,-4.0
+16,Case_68,truncated,Ridge (activities),-1.0833333333333333
+16,Case_68,truncated,Ridge (all features),-7.133333333333334
+16,Case_68,truncated,Random Forest,-4.0
+16,Case_68,truncated,Gradient Boosting,-4.916666666666667
+16,Case_73,out_of_order,Median by activity,-7.383333333333334
+16,Case_73,out_of_order,Ridge (activities),-9.183333333333334
+16,Case_73,out_of_order,Ridge (all features),-0.4666666666666667
+16,Case_73,out_of_order,Random Forest,-7.316666666666666
+16,Case_73,out_of_order,Gradient Boosting,-8.566666666666666
+16,Case_85,missing,Median by activity,-19.0
+16,Case_85,missing,Ridge (activities),-17.916666666666668
+16,Case_85,missing,Ridge (all features),-30.866666666666667
+16,Case_85,missing,Random Forest,-1.3833333333333333
+16,Case_85,missing,Gradient Boosting,-1.0
+16,Case_88,truncated,Median by activity,38.0
+16,Case_88,truncated,Ridge (activities),39.083333333333336
+16,Case_88,truncated,Ridge (all features),18.0
+16,Case_88,truncated,Random Forest,18.0
+16,Case_88,truncated,Gradient Boosting,18.0
+17,Case_3,missing,Median by activity,4.0
+17,Case_3,missing,Ridge (activities),1.4166666666666667
+17,Case_3,missing,Ridge (all features),0.3333333333333333
+17,Case_3,missing,Random Forest,-9.666666666666666
+17,Case_3,missing,Gradient Boosting,-19.816666666666666
+17,Case_10,truncated,Median by activity,37.0
+17,Case_10,truncated,Ridge (activities),37.0
+17,Case_10,truncated,Ridge (all features),37.0
+17,Case_10,truncated,Random Forest,37.0
+17,Case_10,truncated,Gradient Boosting,37.0
+17,Case_12,out_of_order,Median by activity,-29.233333333333334
+17,Case_12,out_of_order,Ridge (activities),-27.35
+17,Case_12,out_of_order,Ridge (all features),-23.633333333333333
+17,Case_12,out_of_order,Random Forest,-22.85
+17,Case_12,out_of_order,Gradient Boosting,-35.333333333333336
+17,Case_39,missing,Median by activity,6.466666666666667
+17,Case_39,missing,Ridge (activities),8.533333333333333
+17,Case_39,missing,Ridge (all features),10.366666666666667
+17,Case_39,missing,Random Forest,7.416666666666667
+17,Case_39,missing,Gradient Boosting,5.516666666666667
+17,Case_42,truncated,Median by activity,2.3333333333333335
+17,Case_42,truncated,Ridge (activities),4.716666666666667
+17,Case_42,truncated,Ridge (all features),8.45
+17,Case_42,truncated,Random Forest,-6.6
+17,Case_42,truncated,Gradient Boosting,22.0
+17,Case_55,out_of_order,Median by activity,-29.116666666666667
+17,Case_55,out_of_order,Ridge (activities),-29.716666666666665
+17,Case_55,out_of_order,Ridge (all features),-26.266666666666666
+17,Case_55,out_of_order,Random Forest,-32.8
+17,Case_55,out_of_order,Gradient Boosting,-25.716666666666665
+17,Case_66,missing,Median by activity,5.5
+17,Case_66,missing,Ridge (activities),4.966666666666667
+17,Case_66,missing,Ridge (all features),8.65
+17,Case_66,missing,Random Forest,7.9
+17,Case_66,missing,Gradient Boosting,0.7
+17,Case_72,truncated,Median by activity,8.0
+17,Case_72,truncated,Ridge (activities),8.0
+17,Case_72,truncated,Ridge (all features),8.0
+17,Case_72,truncated,Random Forest,8.0
+17,Case_72,truncated,Gradient Boosting,8.0
+17,Case_78,out_of_order,Median by activity,-12.65
+17,Case_78,out_of_order,Ridge (activities),-11.1
+17,Case_78,out_of_order,Ridge (all features),-9.533333333333333
+17,Case_78,out_of_order,Random Forest,-5.65
+17,Case_78,out_of_order,Gradient Boosting,-10.916666666666666
+17,Case_82,missing,Median by activity,21.0
+17,Case_82,missing,Ridge (activities),18.416666666666668
+17,Case_82,missing,Ridge (all features),16.866666666666667
+17,Case_82,missing,Random Forest,22.9
+17,Case_82,missing,Gradient Boosting,19.5
+17,Case_86,truncated,Median by activity,-16.0
+17,Case_86,truncated,Ridge (activities),3.4166666666666665
+17,Case_86,truncated,Ridge (all features),-16.0
+17,Case_86,truncated,Random Forest,-16.0
+17,Case_86,truncated,Gradient Boosting,-16.0
+18,Case_25,missing,Median by activity,26.0
+18,Case_25,missing,Ridge (activities),25.266666666666666
+18,Case_25,missing,Ridge (all features),20.25
+18,Case_25,missing,Random Forest,6.366666666666666
+18,Case_25,missing,Gradient Boosting,10.233333333333333
+18,Case_29,truncated,Median by activity,-41.0
+18,Case_29,truncated,Ridge (activities),-41.733333333333334
+18,Case_29,truncated,Ridge (all features),-34.9
+18,Case_29,truncated,Random Forest,-35.18333333333333
+18,Case_29,truncated,Gradient Boosting,-38.266666666666666
+18,Case_32,out_of_order,Median by activity,-7.816666666666666
+18,Case_32,out_of_order,Ridge (activities),-1.0833333333333333
+18,Case_32,out_of_order,Ridge (all features),-4.35
+18,Case_32,out_of_order,Random Forest,-4.433333333333334
+18,Case_32,out_of_order,Gradient Boosting,-3.933333333333333
+18,Case_43,missing,Median by activity,4.45
+18,Case_43,missing,Ridge (activities),2.1
+18,Case_43,missing,Ridge (all features),5.883333333333334
+18,Case_43,missing,Random Forest,-3.3666666666666667
+18,Case_43,missing,Gradient Boosting,1.4666666666666666
+18,Case_47,truncated,Median by activity,28.466666666666665
+18,Case_47,truncated,Ridge (activities),26.716666666666665
+18,Case_47,truncated,Ridge (all features),19.433333333333334
+18,Case_47,truncated,Random Forest,23.266666666666666
+18,Case_47,truncated,Gradient Boosting,20.166666666666668
+18,Case_49,out_of_order,Median by activity,-6.366666666666666
+18,Case_49,out_of_order,Ridge (activities),-6.033333333333333
+18,Case_49,out_of_order,Ridge (all features),-6.433333333333334
+18,Case_49,out_of_order,Random Forest,-2.8
+18,Case_49,out_of_order,Gradient Boosting,-3.9
+18,Case_54,missing,Median by activity,15.0
+18,Case_54,missing,Ridge (activities),15.316666666666666
+18,Case_54,missing,Ridge (all features),10.2
+18,Case_54,missing,Random Forest,11.266666666666667
+18,Case_54,missing,Gradient Boosting,12.633333333333333
+18,Case_58,truncated,Median by activity,14.0
+18,Case_58,truncated,Ridge (activities),14.316666666666666
+18,Case_58,truncated,Ridge (all features),15.983333333333333
+18,Case_58,truncated,Random Forest,15.533333333333333
+18,Case_58,truncated,Gradient Boosting,20.366666666666667
+18,Case_59,out_of_order,Median by activity,-0.5
+18,Case_59,out_of_order,Ridge (activities),-1.6833333333333333
+18,Case_59,out_of_order,Ridge (all features),-0.65
+18,Case_59,out_of_order,Random Forest,-1.7833333333333334
+18,Case_59,out_of_order,Gradient Boosting,-3.9166666666666665
+18,Case_62,missing,Median by activity,-7.0
+18,Case_62,missing,Ridge (activities),-7.733333333333333
+18,Case_62,missing,Ridge (all features),-16.016666666666666
+18,Case_62,missing,Random Forest,-8.95
+18,Case_62,missing,Gradient Boosting,-8.05
+18,Case_89,truncated,Median by activity,12.0
+18,Case_89,truncated,Ridge (activities),11.266666666666667
+18,Case_89,truncated,Ridge (all features),6.866666666666666
+18,Case_89,truncated,Random Forest,15.133333333333333
+18,Case_89,truncated,Gradient Boosting,10.383333333333333
+19,Case_2,missing,Median by activity,-33.0
+19,Case_2,missing,Ridge (activities),-33.083333333333336
+19,Case_2,missing,Ridge (all features),-40.233333333333334
+19,Case_2,missing,Random Forest,-35.36666666666667
+19,Case_2,missing,Gradient Boosting,-37.93333333333333
+19,Case_8,truncated,Median by activity,-31.0
+19,Case_8,truncated,Ridge (activities),-31.083333333333332
+19,Case_8,truncated,Ridge (all features),-33.71666666666667
+19,Case_8,truncated,Random Forest,-5.0
+19,Case_8,truncated,Gradient Boosting,-39.85
+19,Case_17,out_of_order,Median by activity,27.183333333333334
+19,Case_17,out_of_order,Ridge (activities),23.766666666666666
+19,Case_17,out_of_order,Ridge (all features),22.633333333333333
+19,Case_17,out_of_order,Random Forest,22.683333333333334
+19,Case_17,out_of_order,Gradient Boosting,26.783333333333335
+19,Case_21,missing,Median by activity,-26.033333333333335
+19,Case_21,missing,Ridge (activities),-29.133333333333333
+19,Case_21,missing,Ridge (all features),-32.083333333333336
+19,Case_21,missing,Random Forest,-32.25
+19,Case_21,missing,Gradient Boosting,-35.5
+19,Case_26,truncated,Median by activity,-29.0
+19,Case_26,truncated,Ridge (activities),-29.0
+19,Case_26,truncated,Ridge (all features),-29.0
+19,Case_26,truncated,Random Forest,-5.4
+19,Case_26,truncated,Gradient Boosting,-10.316666666666666
+19,Case_50,out_of_order,Median by activity,0.9
+19,Case_50,out_of_order,Ridge (activities),1.75
+19,Case_50,out_of_order,Ridge (all features),-1.6666666666666667
+19,Case_50,out_of_order,Random Forest,2.5833333333333335
+19,Case_50,out_of_order,Gradient Boosting,2.683333333333333
+19,Case_56,missing,Median by activity,6.0
+19,Case_56,missing,Ridge (activities),6.7
+19,Case_56,missing,Ridge (all features),15.55
+19,Case_56,missing,Random Forest,18.85
+19,Case_56,missing,Gradient Boosting,13.45
+19,Case_74,truncated,Median by activity,15.0
+19,Case_74,truncated,Ridge (activities),15.0
+19,Case_74,truncated,Ridge (all features),15.0
+19,Case_74,truncated,Random Forest,15.0
+19,Case_74,truncated,Gradient Boosting,15.0
+19,Case_80,out_of_order,Median by activity,-16.233333333333334
+19,Case_80,out_of_order,Ridge (activities),-19.916666666666668
+19,Case_80,out_of_order,Ridge (all features),-13.966666666666667
+19,Case_80,out_of_order,Random Forest,-24.733333333333334
+19,Case_80,out_of_order,Gradient Boosting,-26.4
+19,Case_91,missing,Median by activity,-18.0
+19,Case_91,missing,Ridge (activities),-18.083333333333332
+19,Case_91,missing,Ridge (all features),-14.533333333333333
+19,Case_91,missing,Random Forest,-24.716666666666665
+19,Case_91,missing,Gradient Boosting,-15.716666666666667
+19,Case_100,truncated,Median by activity,-10.0
+19,Case_100,truncated,Ridge (activities),-10.083333333333334
+19,Case_100,truncated,Ridge (all features),-9.7
+19,Case_100,truncated,Random Forest,-6.3
+19,Case_100,truncated,Gradient Boosting,-4.316666666666666
+20,Case_11,missing,Median by activity,31.0
+20,Case_11,missing,Ridge (activities),30.516666666666666
+20,Case_11,missing,Ridge (all features),21.133333333333333
+20,Case_11,missing,Random Forest,9.15
+20,Case_11,missing,Gradient Boosting,7.283333333333333
+20,Case_24,truncated,Median by activity,-7.0
+20,Case_24,truncated,Ridge (activities),-7.483333333333333
+20,Case_24,truncated,Ridge (all features),-9.883333333333333
+20,Case_24,truncated,Random Forest,-13.566666666666666
+20,Case_24,truncated,Gradient Boosting,-13.95
+20,Case_41,out_of_order,Median by activity,-0.85
+20,Case_41,out_of_order,Ridge (activities),-2.0166666666666666
+20,Case_41,out_of_order,Ridge (all features),2.95
+20,Case_41,out_of_order,Random Forest,-2.4833333333333334
+20,Case_41,out_of_order,Gradient Boosting,-5.0
+20,Case_48,missing,Median by activity,10.15
+20,Case_48,missing,Ridge (activities),8.566666666666666
+20,Case_48,missing,Ridge (all features),10.45
+20,Case_48,missing,Random Forest,12.65
+20,Case_48,missing,Gradient Boosting,15.783333333333333
+20,Case_51,truncated,Median by activity,-1.0
+20,Case_51,truncated,Ridge (activities),-2.683333333333333
+20,Case_51,truncated,Ridge (all features),-10.55
+20,Case_51,truncated,Random Forest,-12.416666666666666
+20,Case_51,truncated,Gradient Boosting,-6.033333333333333
+20,Case_53,out_of_order,Median by activity,19.35
+20,Case_53,out_of_order,Ridge (activities),19.183333333333334
+20,Case_53,out_of_order,Ridge (all features),24.6
+20,Case_53,out_of_order,Random Forest,22.15
+20,Case_53,out_of_order,Gradient Boosting,20.916666666666668
+20,Case_69,missing,Median by activity,43.0
+20,Case_69,missing,Ridge (activities),45.38333333333333
+20,Case_69,missing,Ridge (all features),49.016666666666666
+20,Case_69,missing,Random Forest,60.483333333333334
+20,Case_69,missing,Gradient Boosting,57.333333333333336
+20,Case_79,truncated,Median by activity,-13.0
+20,Case_79,truncated,Ridge (activities),-10.616666666666667
+20,Case_79,truncated,Ridge (all features),-12.266666666666667
+20,Case_79,truncated,Random Forest,-25.883333333333333
+20,Case_79,truncated,Gradient Boosting,-21.6
+20,Case_92,out_of_order,Median by activity,-10.466666666666667
+20,Case_92,out_of_order,Ridge (activities),-11.45
+20,Case_92,out_of_order,Ridge (all features),-13.166666666666666
+20,Case_92,out_of_order,Random Forest,-12.133333333333333
+20,Case_92,out_of_order,Gradient Boosting,-15.033333333333333
+20,Case_96,missing,Median by activity,38.0
+20,Case_96,missing,Ridge (activities),37.516666666666666
+20,Case_96,missing,Ridge (all features),40.61666666666667
+20,Case_96,missing,Random Forest,41.9
+20,Case_96,missing,Gradient Boosting,28.916666666666668
+20,Case_99,truncated,Median by activity,-6.0
+20,Case_99,truncated,Ridge (activities),-6.483333333333333
+20,Case_99,truncated,Ridge (all features),-5.433333333333334
+20,Case_99,truncated,Random Forest,-7.716666666666667
+20,Case_99,truncated,Gradient Boosting,-9.5
+21,Case_3,missing,Median by activity,-11.0
+21,Case_3,missing,Ridge (activities),-1.1666666666666667
+21,Case_3,missing,Ridge (all features),-3.216666666666667
+21,Case_3,missing,Random Forest,-12.966666666666667
+21,Case_3,missing,Gradient Boosting,-12.883333333333333
+21,Case_22,truncated,Median by activity,32.0
+21,Case_22,truncated,Ridge (activities),32.0
+21,Case_22,truncated,Ridge (all features),0.6
+21,Case_22,truncated,Random Forest,32.0
+21,Case_22,truncated,Gradient Boosting,-2.566666666666667
+21,Case_27,out_of_order,Median by activity,-35.85
+21,Case_27,out_of_order,Ridge (activities),-38.416666666666664
+21,Case_27,out_of_order,Ridge (all features),-37.083333333333336
+21,Case_27,out_of_order,Random Forest,-30.266666666666666
+21,Case_27,out_of_order,Gradient Boosting,-35.21666666666667
+21,Case_29,missing,Median by activity,14.733333333333333
+21,Case_29,missing,Ridge (activities),17.05
+21,Case_29,missing,Ridge (all features),21.233333333333334
+21,Case_29,missing,Random Forest,25.05
+21,Case_29,missing,Gradient Boosting,18.133333333333333
+21,Case_53,truncated,Median by activity,7.366666666666666
+21,Case_53,truncated,Ridge (activities),6.183333333333334
+21,Case_53,truncated,Ridge (all features),6.033333333333333
+21,Case_53,truncated,Random Forest,6.7
+21,Case_53,truncated,Gradient Boosting,8.25
+21,Case_54,out_of_order,Median by activity,-1.1
+21,Case_54,out_of_order,Ridge (activities),0.13333333333333333
+21,Case_54,out_of_order,Ridge (all features),4.633333333333334
+21,Case_54,out_of_order,Random Forest,0.4166666666666667
+21,Case_54,out_of_order,Gradient Boosting,0.7833333333333333
+21,Case_62,missing,Median by activity,18.5
+21,Case_62,missing,Ridge (activities),17.0
+21,Case_62,missing,Ridge (all features),17.083333333333332
+21,Case_62,missing,Random Forest,12.066666666666666
+21,Case_62,missing,Gradient Boosting,9.333333333333334
+21,Case_66,truncated,Median by activity,5.5
+21,Case_66,truncated,Ridge (activities),4.0
+21,Case_66,truncated,Ridge (all features),4.85
+21,Case_66,truncated,Random Forest,8.4
+21,Case_66,truncated,Gradient Boosting,3.8833333333333333
+21,Case_80,out_of_order,Median by activity,-17.5
+21,Case_80,out_of_order,Ridge (activities),-20.416666666666668
+21,Case_80,out_of_order,Ridge (all features),-15.483333333333333
+21,Case_80,out_of_order,Random Forest,-20.1
+21,Case_80,out_of_order,Gradient Boosting,-20.433333333333334
+21,Case_86,missing,Median by activity,-9.0
+21,Case_86,missing,Ridge (activities),0.8333333333333334
+21,Case_86,missing,Ridge (all features),2.6
+21,Case_86,missing,Random Forest,5.4
+21,Case_86,missing,Gradient Boosting,6.933333333333334
+21,Case_91,truncated,Median by activity,-30.0
+21,Case_91,truncated,Ridge (activities),-20.166666666666668
+21,Case_91,truncated,Ridge (all features),-13.1
+21,Case_91,truncated,Random Forest,-18.683333333333334
+21,Case_91,truncated,Gradient Boosting,-16.466666666666665
+22,Case_2,missing,Median by activity,-35.0
+22,Case_2,missing,Ridge (activities),-34.21666666666667
+22,Case_2,missing,Ridge (all features),-37.56666666666667
+22,Case_2,missing,Random Forest,-30.05
+22,Case_2,missing,Gradient Boosting,-30.633333333333333
+22,Case_17,truncated,Median by activity,-24.0
+22,Case_17,truncated,Ridge (activities),-23.216666666666665
+22,Case_17,truncated,Ridge (all features),-20.516666666666666
+22,Case_17,truncated,Random Forest,13.0
+22,Case_17,truncated,Gradient Boosting,-20.316666666666666
+22,Case_25,out_of_order,Median by activity,9.616666666666667
+22,Case_25,out_of_order,Ridge (activities),6.75
+22,Case_25,out_of_order,Ridge (all features),0.9333333333333333
+22,Case_25,out_of_order,Random Forest,4.883333333333334
+22,Case_25,out_of_order,Gradient Boosting,4.816666666666666
+22,Case_26,missing,Median by activity,9.516666666666667
+22,Case_26,missing,Ridge (activities),6.7
+22,Case_26,missing,Ridge (all features),0.9666666666666667
+22,Case_26,missing,Random Forest,-6.55
+22,Case_26,missing,Gradient Boosting,-12.333333333333334
+22,Case_35,truncated,Median by activity,-8.8
+22,Case_35,truncated,Ridge (activities),-12.416666666666666
+22,Case_35,truncated,Ridge (all features),-20.033333333333335
+22,Case_35,truncated,Random Forest,-16.416666666666668
+22,Case_35,truncated,Gradient Boosting,-17.7
+22,Case_42,out_of_order,Median by activity,-38.11666666666667
+22,Case_42,out_of_order,Ridge (activities),-37.81666666666667
+22,Case_42,out_of_order,Ridge (all features),-36.45
+22,Case_42,out_of_order,Random Forest,-31.866666666666667
+22,Case_42,out_of_order,Gradient Boosting,-29.816666666666666
+22,Case_45,missing,Median by activity,-4.5
+22,Case_45,missing,Ridge (activities),-2.533333333333333
+22,Case_45,missing,Ridge (all features),0.6
+22,Case_45,missing,Random Forest,-12.25
+22,Case_45,missing,Gradient Boosting,-6.066666666666666
+22,Case_73,truncated,Median by activity,13.5
+22,Case_73,truncated,Ridge (activities),15.466666666666667
+22,Case_73,truncated,Ridge (all features),7.05
+22,Case_73,truncated,Random Forest,12.866666666666667
+22,Case_73,truncated,Gradient Boosting,7.35
+22,Case_74,out_of_order,Median by activity,-33.5
+22,Case_74,out_of_order,Ridge (activities),-36.55
+22,Case_74,out_of_order,Ridge (all features),-36.166666666666664
+22,Case_74,out_of_order,Random Forest,-29.85
+22,Case_74,out_of_order,Gradient Boosting,-36.25
+22,Case_82,missing,Median by activity,16.0
+22,Case_82,missing,Ridge (activities),16.783333333333335
+22,Case_82,missing,Ridge (all features),11.516666666666667
+22,Case_82,missing,Random Forest,17.666666666666668
+22,Case_82,missing,Gradient Boosting,18.533333333333335
+22,Case_85,truncated,Median by activity,-19.0
+22,Case_85,truncated,Ridge (activities),-18.216666666666665
+22,Case_85,truncated,Ridge (all features),-27.966666666666665
+22,Case_85,truncated,Random Forest,3.4166666666666665
+22,Case_85,truncated,Gradient Boosting,-1.5
+23,Case_12,missing,Median by activity,24.0
+23,Case_12,missing,Ridge (activities),23.1
+23,Case_12,missing,Ridge (all features),27.55
+23,Case_12,missing,Random Forest,30.366666666666667
+23,Case_12,missing,Gradient Boosting,31.15
+23,Case_39,truncated,Median by activity,-16.0
+23,Case_39,truncated,Ridge (activities),-16.0
+23,Case_39,truncated,Ridge (all features),-16.0
+23,Case_39,truncated,Random Forest,-16.0
+23,Case_39,truncated,Gradient Boosting,-16.0
+23,Case_41,out_of_order,Median by activity,-1.1166666666666667
+23,Case_41,out_of_order,Ridge (activities),-2.183333333333333
+23,Case_41,out_of_order,Ridge (all features),2.0833333333333335
+23,Case_41,out_of_order,Random Forest,-1.95
+23,Case_41,out_of_order,Gradient Boosting,-1.9166666666666667
+23,Case_48,missing,Median by activity,9.783333333333333
+23,Case_48,missing,Ridge (activities),8.333333333333334
+23,Case_48,missing,Ridge (all features),12.183333333333334
+23,Case_48,missing,Random Forest,20.716666666666665
+23,Case_48,missing,Gradient Boosting,19.866666666666667
+23,Case_50,truncated,Median by activity,7.033333333333333
+23,Case_50,truncated,Ridge (activities),5.366666666666666
+23,Case_50,truncated,Ridge (all features),5.483333333333333
+23,Case_50,truncated,Random Forest,-7.583333333333333
+23,Case_50,truncated,Gradient Boosting,-0.9833333333333333
+23,Case_51,out_of_order,Median by activity,-15.383333333333333
+23,Case_51,out_of_order,Ridge (activities),-16.416666666666668
+23,Case_51,out_of_order,Ridge (all features),-10.766666666666667
+23,Case_51,out_of_order,Random Forest,-22.716666666666665
+23,Case_51,out_of_order,Gradient Boosting,-17.683333333333334
+23,Case_59,missing,Median by activity,-29.0
+23,Case_59,missing,Ridge (activities),-25.216666666666665
+23,Case_59,missing,Ridge (all features),-24.766666666666666
+23,Case_59,missing,Random Forest,-8.6
+23,Case_59,missing,Gradient Boosting,-7.15
+23,Case_69,truncated,Median by activity,39.0
+23,Case_69,truncated,Ridge (activities),42.78333333333333
+23,Case_69,truncated,Ridge (all features),47.266666666666666
+23,Case_69,truncated,Random Forest,53.916666666666664
+23,Case_69,truncated,Gradient Boosting,52.06666666666667
+23,Case_89,out_of_order,Median by activity,6.0
+23,Case_89,out_of_order,Ridge (activities),4.483333333333333
+23,Case_89,out_of_order,Ridge (all features),6.283333333333333
+23,Case_89,out_of_order,Random Forest,6.95
+23,Case_89,out_of_order,Gradient Boosting,5.616666666666666
+23,Case_99,missing,Median by activity,-5.0
+23,Case_99,missing,Ridge (activities),-5.9
+23,Case_99,missing,Ridge (all features),-2.4833333333333334
+23,Case_99,missing,Random Forest,-0.36666666666666664
+23,Case_99,missing,Gradient Boosting,1.2833333333333334
+23,Case_100,truncated,Median by activity,-9.0
+23,Case_100,truncated,Ridge (activities),-9.9
+23,Case_100,truncated,Ridge (all features),-7.45
+23,Case_100,truncated,Random Forest,-5.55
+23,Case_100,truncated,Gradient Boosting,-7.283333333333333
+24,Case_8,missing,Median by activity,-28.0
+24,Case_8,missing,Ridge (activities),-30.316666666666666
+24,Case_8,missing,Ridge (all features),-33.55
+24,Case_8,missing,Random Forest,-53.43333333333333
+24,Case_8,missing,Gradient Boosting,-50.233333333333334
+24,Case_21,truncated,Median by activity,30.0
+24,Case_21,truncated,Ridge (activities),27.683333333333334
+24,Case_21,truncated,Ridge (all features),34.61666666666667
+24,Case_21,truncated,Random Forest,15.966666666666667
+24,Case_21,truncated,Gradient Boosting,28.25
+24,Case_30,out_of_order,Median by activity,35.266666666666666
+24,Case_30,out_of_order,Ridge (activities),33.85
+24,Case_30,out_of_order,Ridge (all features),37.8
+24,Case_30,out_of_order,Random Forest,25.3
+24,Case_30,out_of_order,Gradient Boosting,29.016666666666666
+24,Case_43,missing,Median by activity,4.45
+24,Case_43,missing,Ridge (activities),3.0
+24,Case_43,missing,Ridge (all features),6.05
+24,Case_43,missing,Random Forest,9.85
+24,Case_43,missing,Gradient Boosting,0.75
+24,Case_52,truncated,Median by activity,-27.0
+24,Case_52,truncated,Ridge (activities),-27.0
+24,Case_52,truncated,Ridge (all features),-27.0
+24,Case_52,truncated,Random Forest,-27.0
+24,Case_52,truncated,Gradient Boosting,-27.0
+24,Case_56,out_of_order,Median by activity,-22.4
+24,Case_56,out_of_order,Ridge (activities),-21.833333333333332
+24,Case_56,out_of_order,Ridge (all features),-32.78333333333333
+24,Case_56,out_of_order,Random Forest,-35.166666666666664
+24,Case_56,out_of_order,Gradient Boosting,-26.716666666666665
+24,Case_58,missing,Median by activity,14.0
+24,Case_58,missing,Ridge (activities),13.966666666666667
+24,Case_58,missing,Ridge (all features),14.8
+24,Case_58,missing,Random Forest,15.166666666666666
+24,Case_58,missing,Gradient Boosting,19.033333333333335
+24,Case_72,truncated,Median by activity,10.0
+24,Case_72,truncated,Ridge (activities),10.0
+24,Case_72,truncated,Ridge (all features),10.0
+24,Case_72,truncated,Random Forest,10.0
+24,Case_72,truncated,Gradient Boosting,10.0
+24,Case_78,out_of_order,Median by activity,-8.45
+24,Case_78,out_of_order,Ridge (activities),-9.55
+24,Case_78,out_of_order,Ridge (all features),-10.183333333333334
+24,Case_78,out_of_order,Random Forest,-8.716666666666667
+24,Case_78,out_of_order,Gradient Boosting,-15.483333333333333
+24,Case_88,missing,Median by activity,43.0
+24,Case_88,missing,Ridge (activities),40.68333333333333
+24,Case_88,missing,Ridge (all features),52.75
+24,Case_88,missing,Random Forest,46.2
+24,Case_88,missing,Gradient Boosting,49.15
+24,Case_92,truncated,Median by activity,-41.0
+24,Case_92,truncated,Ridge (activities),-43.31666666666667
+24,Case_92,truncated,Ridge (all features),-5.0
+24,Case_92,truncated,Random Forest,-5.0
+24,Case_92,truncated,Gradient Boosting,-5.0
+25,Case_9,missing,Median by activity,-30.0
+25,Case_9,missing,Ridge (activities),-29.2
+25,Case_9,missing,Ridge (all features),-28.9
+25,Case_9,missing,Random Forest,-28.3
+25,Case_9,missing,Gradient Boosting,-26.966666666666665
+25,Case_10,truncated,Median by activity,32.0
+25,Case_10,truncated,Ridge (activities),32.0
+25,Case_10,truncated,Ridge (all features),32.0
+25,Case_10,truncated,Random Forest,32.0
+25,Case_10,truncated,Gradient Boosting,32.0
+25,Case_11,out_of_order,Median by activity,22.283333333333335
+25,Case_11,out_of_order,Ridge (activities),21.55
+25,Case_11,out_of_order,Ridge (all features),22.433333333333334
+25,Case_11,out_of_order,Random Forest,16.4
+25,Case_11,out_of_order,Gradient Boosting,19.533333333333335
+25,Case_24,missing,Median by activity,9.533333333333333
+25,Case_24,missing,Ridge (activities),7.9
+25,Case_24,missing,Ridge (all features),4.116666666666666
+25,Case_24,missing,Random Forest,10.666666666666666
+25,Case_24,missing,Gradient Boosting,10.166666666666666
+25,Case_32,truncated,Median by activity,-14.2
+25,Case_32,truncated,Ridge (activities),-7.6
+25,Case_32,truncated,Ridge (all features),-11.416666666666666
+25,Case_32,truncated,Random Forest,-9.183333333333334
+25,Case_32,truncated,Gradient Boosting,-2.9833333333333334
+25,Case_47,out_of_order,Median by activity,-7.433333333333334
+25,Case_47,out_of_order,Ridge (activities),-9.0
+25,Case_47,out_of_order,Ridge (all features),-6.8
+25,Case_47,out_of_order,Random Forest,-6.916666666666667
+25,Case_47,out_of_order,Gradient Boosting,-5.166666666666667
+25,Case_49,missing,Median by activity,38.5
+25,Case_49,missing,Ridge (activities),41.083333333333336
+25,Case_49,missing,Ridge (all features),44.03333333333333
+25,Case_49,missing,Random Forest,48.45
+25,Case_49,missing,Gradient Boosting,45.666666666666664
+25,Case_55,truncated,Median by activity,4.5
+25,Case_55,truncated,Ridge (activities),7.083333333333333
+25,Case_55,truncated,Ridge (all features),3.2333333333333334
+25,Case_55,truncated,Random Forest,2.3333333333333335
+25,Case_55,truncated,Gradient Boosting,-2.75
+25,Case_68,out_of_order,Median by activity,-26.45
+25,Case_68,out_of_order,Ridge (activities),-27.416666666666668
+25,Case_68,out_of_order,Ridge (all features),-22.116666666666667
+25,Case_68,out_of_order,Random Forest,-28.65
+25,Case_68,out_of_order,Gradient Boosting,-24.916666666666668
+25,Case_79,missing,Median by activity,30.0
+25,Case_79,missing,Ridge (activities),30.8
+25,Case_79,missing,Ridge (all features),36.68333333333333
+25,Case_79,missing,Random Forest,46.6
+25,Case_79,missing,Gradient Boosting,37.25
+25,Case_96,truncated,Median by activity,-24.0
+25,Case_96,truncated,Ridge (activities),-24.0
+25,Case_96,truncated,Ridge (all features),-24.0
+25,Case_96,truncated,Random Forest,-24.0
+25,Case_96,truncated,Gradient Boosting,-24.0

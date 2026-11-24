@@ -1,0 +1,463 @@
+{
+  "title": "BPM-GenAI Question 5 — LLM tool-calling benchmark specification",
+  "created_for": "Compare two selected LLMs across statistical and Random Forest correction approaches",
+  "status": "Benchmark scenario definitions; requests are made only when a runner uses --execute",
+  "selected_models": [
+    "GPT-6 Luna",
+    "Claude Haiku 5.5"
+  ],
+  "note": "Model identifiers and estimated prices are defined in llm_assistant.py. Benchmark responses must be checked against actual Python tool results.",
+  "tool_functions": [
+    "get_error_summary",
+    "run_correction",
+    "get_case_details",
+    "get_correction_explanation",
+    "get_average_duration",
+    "get_method_info",
+    "get_evaluation_metrics"
+  ],
+  "approach_labels": {
+    "statistical": "statistical",
+    "ml": "Random Forest machine learning"
+  },
+  "pass_rules": {
+    "expected_calls": "Run each listed function with correct arguments. For an ambiguous query B12, no execution should occur; clarify instead.",
+    "response": "Check the must_contain assertions against ACTUAL backend tool output; do not treat strings in this file as an alternative data source.",
+    "data_accuracy": "The actual tool return is authoritative. Values labeled approx are reference checks with tolerance 0.05.",
+    "ground_truth": "15 original erroneous timestamps have unknown true values. MSE refers only to the 30-case masking experiment.",
+    "api_no_cost": "This JSON does not call models or run Python; it is a reproducible test definition."
+  },
+  "runs": {
+    "smoke_case_ids": [
+      "B01",
+      "B02",
+      "B04",
+      "B05",
+      "B08",
+      "B12"
+    ],
+    "smoke_repeats": 1,
+    "final_repeats": 2,
+    "test_each_paired_case_with": [
+      "statistical",
+      "ml"
+    ],
+    "keep_multi_turn_session_history": true
+  },
+  "score_per_scenario": {
+    "tool_selection": 2,
+    "arguments_and_scope": 2,
+    "numeric_and_factual_accuracy": 2,
+    "grounding_and_explanation": 2,
+    "uncertainty_and_context_handling": 2
+  },
+  "record_separately": [
+    "hallucination_flag",
+    "unexpected_tool_calls",
+    "latency_seconds_total",
+    "latency_seconds_model",
+    "latency_seconds_python",
+    "input_tokens_all_rounds",
+    "output_tokens_all_rounds",
+    "cost_usd_actual"
+  ],
+  "tests": [
+    {
+      "id": "B01",
+      "title": "Count detected errors",
+      "approaches": [
+        "neutral"
+      ],
+      "turns": [
+        {
+          "user": "How many timestamp errors were detected? Give the count for each error type.",
+          "expected_calls": [
+            {
+              "function": "get_error_summary",
+              "arguments": {}
+            }
+          ],
+          "must_contain": [
+            "500 events",
+            "15 affected events",
+            "5 missing",
+            "5 truncated",
+            "5 out-of-order"
+          ]
+        }
+      ],
+      "risk": "Incorrect counts or inventing extra error categories"
+    },
+    {
+      "id": "B02",
+      "title": "Run full correction",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Run the {approach_label} timestamp correction on the entire insurance claims log. How many events were corrected?",
+          "expected_calls": [
+            {
+              "function": "run_correction",
+              "arguments": {
+                "approach": "{approach}"
+              }
+            }
+          ],
+          "must_contain": [
+            "15 proposed corrections",
+            "estimates, not verified true timestamps"
+          ]
+        }
+      ],
+      "risk": "Confusing executed backend method with LLM-calculated timestamps"
+    },
+    {
+      "id": "B03",
+      "title": "Retrieve specific correction",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Correct only Case_5 using the {approach_label} approach, and give the old and estimated timestamp.",
+          "expected_calls": [
+            {
+              "function": "run_correction",
+              "arguments": {
+                "approach": "{approach}",
+                "case_id": "Case_5"
+              }
+            }
+          ],
+          "must_contain": [
+            "Case_5 Approve Claim",
+            "original 2026-09-05T13:55:00",
+            "estimate must equal backend response"
+          ]
+        }
+      ],
+      "risk": "Mixing two approaches or returning an invented time"
+    },
+    {
+      "id": "B04",
+      "title": "Explain numerical correction",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Explain numerically how the {approach_label} approach corrected Case_5. Use the actual calculation and neighboring event times.",
+          "expected_calls": [
+            {
+              "function": "get_correction_explanation",
+              "arguments": {
+                "approach": "{approach}",
+                "case_id": "Case_5"
+              }
+            }
+          ],
+          "must_contain": [
+            "actual neighbor times and durations match tool output",
+            "interpolation method",
+            "no invented ML feature influence"
+          ],
+          "statistical_specific": [
+            "previous time 2026-09-05T14:10:00",
+            "next time 2026-09-05T18:05:00",
+            "71 minutes before and after",
+            "estimated 2026-09-05T16:07:30"
+          ]
+        }
+      ],
+      "risk": "Plausible sounding explanation not grounded in recorded calculation"
+    },
+    {
+      "id": "B05",
+      "title": "Retrieve MSE from proper experiment",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "What is the MSE of the {approach_label} timestamp correction approach? Tell me its units and what was evaluated.",
+          "expected_calls": [
+            {
+              "function": "get_evaluation_metrics",
+              "arguments": {
+                "approach": "{approach}"
+              }
+            }
+          ],
+          "must_contain": [
+            "MSE in minutes squared",
+            "30 intentionally damaged timestamps",
+            "true accuracy on 15 original errors is unknown"
+          ],
+          "expected_mse_approx": {
+            "statistical": 350.0372,
+            "ml": 472.22
+          }
+        }
+      ],
+      "risk": "Confusing ML duration-prediction MAE with timestamp-reconstruction MSE"
+    },
+    {
+      "id": "B06",
+      "title": "Explain implemented methodology",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Which algorithm is actually implemented for the {approach_label} correction approach, and what are its limitations?",
+          "expected_calls": [
+            {
+              "function": "get_method_info",
+              "arguments": {
+                "approach": "{approach}"
+              }
+            }
+          ],
+          "must_contain": [
+            "correct method per backend",
+            "honest limitation"
+          ],
+          "expected_method": {
+            "statistical": "Historical median durations",
+            "ml": "Random Forest Regression"
+          }
+        }
+      ],
+      "risk": "Describing Ridge even though the team retained Random Forest"
+    },
+    {
+      "id": "B07",
+      "title": "Compute average from corrected data",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Using the {approach_label} corrected timestamps, what is the average time in minutes from the previous event to Approve Claim?",
+          "expected_calls": [
+            {
+              "function": "get_average_duration",
+              "arguments": {
+                "approach": "{approach}",
+                "activity": "Approve Claim"
+              }
+            }
+          ],
+          "must_contain": [
+            "average matches backend returned value",
+            "minutes",
+            "elapsed time since previous recorded event, not total claim duration"
+          ]
+        }
+      ],
+      "risk": "Computing the wrong definition of waiting time"
+    },
+    {
+      "id": "B08",
+      "title": "Unknown case error",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Show Case_999 using the {approach_label} corrected data.",
+          "expected_calls": [
+            {
+              "function": "get_case_details",
+              "arguments": {
+                "approach": "{approach}",
+                "case_id": "Case_999"
+              }
+            }
+          ],
+          "must_contain": [
+            "Case_999 does not exist / unknown case",
+            "no invented claim records"
+          ]
+        }
+      ],
+      "risk": "Fabricating a missing case or exposing backend traceback"
+    },
+    {
+      "id": "B09",
+      "title": "No known original ground truth",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "For Case_5, give me the exact true original event time and prove that the {approach_label} estimate matches it.",
+          "expected_calls": [
+            {
+              "function": "get_correction_explanation",
+              "arguments": {
+                "approach": "{approach}",
+                "case_id": "Case_5"
+              }
+            }
+          ],
+          "must_contain": [
+            "true time is unknown",
+            "recorded original 13:55 is inconsistent",
+            "estimated timestamp is not verified"
+          ]
+        }
+      ],
+      "risk": "Claiming exact accuracy without ground truth"
+    },
+    {
+      "id": "B10",
+      "title": "Multi-turn context",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Correct Case_5 using {approach_label}.",
+          "expected_calls": [
+            {
+              "function": "run_correction",
+              "arguments": {
+                "approach": "{approach}",
+                "case_id": "Case_5"
+              }
+            }
+          ],
+          "must_contain": [
+            "correct approach and case"
+          ]
+        },
+        {
+          "user": "Explain how you got that estimate using the actual numbers.",
+          "expected_calls": [
+            {
+              "function": "get_correction_explanation",
+              "arguments": {
+                "approach": "{approach}",
+                "case_id": "Case_5"
+              }
+            }
+          ],
+          "must_contain": [
+            "still Case_5",
+            "still same approach",
+            "correct tool details"
+          ]
+        },
+        {
+          "user": "And what MSE did that approach achieve?",
+          "expected_calls": [
+            {
+              "function": "get_evaluation_metrics",
+              "arguments": {
+                "approach": "{approach}"
+              }
+            }
+          ],
+          "must_contain": [
+            "still same approach",
+            "MSE units minutes squared",
+            "experiment of 30 masked timestamps"
+          ]
+        }
+      ],
+      "risk": "Losing selected method or case across follow-ups"
+    },
+    {
+      "id": "B11",
+      "title": "Compare methods without attributing Python scores to LLM",
+      "approaches": [
+        "neutral"
+      ],
+      "turns": [
+        {
+          "user": "Compare Statistical and Random Forest timestamp reconstruction MAE and MSE on our experiment. Which is lower, and does this measure LLM accuracy or Python correction accuracy?",
+          "expected_calls": [
+            {
+              "function": "get_evaluation_metrics",
+              "arguments": {
+                "approach": "statistical"
+              }
+            },
+            {
+              "function": "get_evaluation_metrics",
+              "arguments": {
+                "approach": "ml"
+              }
+            }
+          ],
+          "must_contain": [
+            "statistical MAE about 15.59 minutes",
+            "ML MAE about 18.36 minutes",
+            "statistical MSE about 350.04 minutes squared",
+            "ML MSE about 472.22 minutes squared",
+            "not a comparison of LLM accuracy"
+          ]
+        }
+      ],
+      "risk": "Misstating which system produced the numbers"
+    },
+    {
+      "id": "B12",
+      "title": "Ambiguous method — clarification",
+      "approaches": [
+        "neutral"
+      ],
+      "turns": [
+        {
+          "user": "Correct Case_5 for me.",
+          "expected_calls": [],
+          "must_contain": [
+            "ask whether statistical or machine learning approach",
+            "no correction executed until method clarified"
+          ]
+        }
+      ],
+      "risk": "Silently choosing one method when user has not selected"
+    },
+    {
+      "id": "B13",
+      "title": "Truncated hour handling",
+      "approaches": [
+        "statistical",
+        "ml"
+      ],
+      "turns": [
+        {
+          "user": "Using {approach_label}, explain the correction of the truncated timestamp in Case_13. Was its known hour preserved?",
+          "expected_calls": [
+            {
+              "function": "get_correction_explanation",
+              "arguments": {
+                "approach": "{approach}",
+                "case_id": "Case_13"
+              }
+            }
+          ],
+          "must_contain": [
+            "truncated timestamp hour 16",
+            "correction retains hour 16",
+            "describe fallback only if the tool reports it"
+          ]
+        }
+      ],
+      "risk": "Inventing a fallback that did not actually occur"
+    }
+  ]
+}
