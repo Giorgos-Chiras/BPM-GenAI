@@ -1,13 +1,12 @@
 {
   "title": "BPM-GenAI Question 5 — LLM tool-calling benchmark specification",
-  "created_for": "Preselect a second provider model, then compare two selected LLMs × two correction approaches fairly",
-  "status": "Test definition only; no API requests have been made",
-  "candidate_labels": [
-    "DeepSeek Flash",
-    "Claude Haiku",
-    "Mistral Small"
+  "created_for": "Compare two selected LLMs across statistical and Random Forest correction approaches",
+  "status": "Benchmark scenario definitions; requests are made only when a runner uses --execute",
+  "selected_models": [
+    "GPT-6 Luna",
+    "Claude Haiku 5.5"
   ],
-  "note": "Verify currently available model IDs, billing and tool support with each provider before running. Candidate labels are not API identifiers.",
+  "note": "Model identifiers and estimated prices are defined in llm_assistant.py. Benchmark responses must be checked against actual Python tool results.",
   "tool_functions": [
     "get_error_summary",
     "run_correction",
@@ -388,7 +387,7 @@
       ],
       "turns": [
         {
-          "user": "Compare Statistical and Random Forest timestamp reconstruction MAE and MSE on our experiment. Which is lower, and is this an OpenAI-vs-DeepSeek accuracy test?",
+          "user": "Compare Statistical and Random Forest timestamp reconstruction MAE and MSE on our experiment. Which is lower, and does this measure LLM accuracy or Python correction accuracy?",
           "expected_calls": [
             {
               "function": "get_evaluation_metrics",

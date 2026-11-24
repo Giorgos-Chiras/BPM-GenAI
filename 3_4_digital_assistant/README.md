@@ -30,7 +30,7 @@ root, install the Python dependencies and start the API:
 
 ```sh
 python -m pip install -r requirements.txt
-python -m uvicorn digital_assistant:app --app-dir 3_4_digital_assistant --reload
+python -m uvicorn unified_app:app --app-dir 3_4_digital_assistant --host 127.0.0.1 --port 8000
 ```
 
 Set your OpenAI key in `.env` at the project root before starting the API:
@@ -39,10 +39,11 @@ Set your OpenAI key in `.env` at the project root before starting the API:
 API_KEY=your_openai_api_key
 ```
 
-This loads the app directly from `digital_assistant.py`. The API provides
-`POST /api/chat`; interactive documentation is available at
-<http://127.0.0.1:8000/docs>. It makes an OpenAI request only when a message is sent.
-The key stays on the Python server.
+This starts the unified API. `POST /api/chat` serves the General Assistant
+(Questions 3–4), while `POST /api/q5/chat` serves Timestamp Corrections
+(Question 5) with either OpenAI or Claude. Set `ANTHROPIC_API_KEY` in the same
+local `.env` file to enable Claude. Interactive API documentation is available
+at <http://127.0.0.1:8000/docs>. Keys remain on the Python server.
 
 The Vite development and preview servers forward `/api` requests to
 `http://127.0.0.1:8000`. Keep both the Python API and Vite running. Restart Vite
@@ -59,8 +60,9 @@ Assistant replies render Markdown (bold, headings, lists, links, tables, and cod
 and LaTeX math: `$\rightarrow$` for inline math or `$$...$$` for display math.
 User messages remain plain text; copying a reply preserves its original Markdown.
 
-Messages and earlier replies in the current conversation are sent to the Python
-API, which calls `gpt-6-luna` and returns the answer. The current conversation
+Messages and earlier replies are sent to the selected API route. General
+Assistant uses `gpt-6-luna`; Timestamp Corrections offers GPT-6 Luna and Claude
+Haiku 5.5, which call the existing Python timestamp-correction tools. The current conversation
 resets when the page is refreshed. Errors appear above the composer; **Retry**
 resends the existing conversation without adding the same user message twice.
 Stopping a request in the browser does not guarantee that OpenAI stops processing it.

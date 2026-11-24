@@ -6,3 +6,5 @@ openai
 python-dotenv
 graphviz
 pulp[cbc]
+scikit-learn
+anthropic

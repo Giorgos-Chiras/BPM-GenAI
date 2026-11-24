@@ -1,0 +1,125 @@
+"""Offline tests: no API credentials and no paid requests."""
+
+import unittest
+import copy
+from types import SimpleNamespace as Obj
+from unittest.mock import patch
+
+import llm_assistant
+import q5_tools
+
+
+class FakeResponses:
+    def __init__(self, responses):
+        self.items = list(responses)
+        self.requests = []
+
+    def create(self, **kwargs):
+        self.requests.append(copy.deepcopy(kwargs))
+        return self.items.pop(0)
+
+
+class FakeMessages(FakeResponses):
+    pass
+
+
+class FakeOpenAI:
+    def __init__(self):
+        first = Obj(
+            output=[Obj(type="function_call", name="get_error_summary", arguments="{}", call_id="call_1")],
+            output_text="",
+            usage=Obj(input_tokens=100, output_tokens=20),
+        )
+        second = Obj(output=[Obj(type="message")], output_text="There are 15 errors.",
+                     usage=Obj(input_tokens=120, output_tokens=30))
+        self.responses = FakeResponses([first, second])
+
+
+class FakeClaude:
+    def __init__(self):
+        first = Obj(content=[Obj(type="tool_use", name="get_error_summary", input={}, id="tool_1")],
+                    usage=Obj(input_tokens=90, output_tokens=15))
+        second = Obj(content=[Obj(type="text", text="There are 15 errors.")],
+                     usage=Obj(input_tokens=100, output_tokens=24))
+        self.messages = FakeMessages([first, second])
+
+
+class Q5AssistantTests(unittest.TestCase):
+    def setUp(self):
+        self.history = [{"role": "user", "content": "How many timestamp errors were detected?"}]
+
+    def test_openai_uses_responses_api_and_tools(self):
+        client = FakeOpenAI()
+        with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+            answer = llm_assistant.ask(self.history, "openai", client)
+        self.assertEqual(answer["reply"], "There are 15 errors.")
+        self.assertEqual(answer["tools"][0]["name"], "get_error_summary")
+        self.assertEqual(len(client.responses.requests), 2)
+        self.assertFalse(client.responses.requests[0]["store"])
+        self.assertTrue(any(item.get("type") == "function_call_output" for item in client.responses.requests[1]["input"] if isinstance(item, dict)))
+
+    def test_claude_uses_messages_api_and_tools(self):
+        client = FakeClaude()
+        with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+            answer = llm_assistant.ask(self.history, "claude", client)
+        self.assertEqual(answer["reply"], "There are 15 errors.")
+        self.assertEqual(answer["tools"][0]["name"], "get_error_summary")
+        self.assertEqual(len(client.messages.requests), 2)
+        self.assertEqual(client.messages.requests[1]["messages"][-1]["content"][0]["type"], "tool_result")
+
+    def test_token_counts_include_both_rounds(self):
+        with patch("llm_assistant.execute_tool", return_value={"affected_events": 15}):
+            result = llm_assistant.ask(self.history, "openai", FakeOpenAI())
+        self.assertEqual(result["input_tokens"], 220)
+        self.assertEqual(result["output_tokens"], 50)
+        self.assertGreater(result["estimated_cost_usd"], 0)
+
+    def test_selected_models_and_price_rates(self):
+        self.assertEqual(llm_assistant.MODELS["openai"]["model"], "gpt-6-luna")
+        self.assertEqual(llm_assistant.MODELS["claude"]["model"], "claude-haiku-5-5")
+        self.assertEqual(llm_assistant.MODELS["openai"]["input_rate"], 0.10)
+        self.assertEqual(llm_assistant.MODELS["openai"]["output_rate"], 0.50)
+
+    def test_existing_team_api_key_is_accepted(self):
+        import os
+        import sys
+        from types import ModuleType
+        from unittest.mock import Mock
+        fake_module = ModuleType("openai")
+        fake_module.OpenAI = Mock()
+        with patch.dict(os.environ, {"API_KEY": "example", "OPENAI_API_KEY": ""}, clear=True):
+            with patch("dotenv.load_dotenv"), patch.dict(sys.modules, {"openai": fake_module}):
+                llm_assistant.get_client("openai")
+        self.assertEqual(fake_module.OpenAI.call_args.kwargs["api_key"], "example")
+
+    def test_unknown_provider_rejected(self):
+        with self.assertRaises(ValueError):
+            llm_assistant.ask(self.history, "unsupported", client=object())
+
+    def test_history_requires_final_user_message(self):
+        with self.assertRaises(ValueError):
+            llm_assistant.ask([{"role": "assistant", "content": "Hello"}], "claude", client=object())
+
+    def test_too_long_message_rejected(self):
+        with self.assertRaises(ValueError):
+            llm_assistant.ask([{"role": "user", "content": "x" * 2001}], "claude", client=object())
+
+    def test_tools_are_allowlisted(self):
+        self.assertIn("error", q5_tools.execute_tool("delete_everything", {}))
+
+    def test_extra_arguments_rejected(self):
+        self.assertIn("error", q5_tools.execute_tool("get_error_summary", {"unexpected": "1"}))
+
+    def test_ambiguous_arguments_rejected(self):
+        self.assertIn("error", q5_tools.execute_tool("run_correction", {}))
+
+    def test_invalid_approach_rejected(self):
+        self.assertIn("error", q5_tools.execute_tool("run_correction", {"approach": "imaginary"}))
+
+    def test_actual_tool_function_with_mock(self):
+        with patch.dict(q5_tools.FUNCTIONS, {"get_error_summary": lambda: {"affected_events": 15}}):
+            self.assertEqual(q5_tools.execute_tool("get_error_summary", {})["affected_events"], 15)
+
+
+if __name__ == "__main__":
+    unittest.main()

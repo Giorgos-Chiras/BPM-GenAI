@@ -101,9 +101,11 @@ def get_correction_explanation(approach, case_id):
             ratio = minutes_before / (minutes_before + minutes_after)
             explanation = (
                 f"Between {previous['timestamp']} and {following['timestamp']}, "
-                f"the estimated durations are {minutes_before:.2f} minutes before "
-                f"and {minutes_after:.2f} minutes after the event. "
-                f"The estimated position is {ratio:.4f} of this interval."
+                f"the estimated duration sums are {minutes_before:.2f} and "
+                f"{minutes_after:.2f} minutes ({calculation['duration_source']}). "
+                f"These values are interpolation weights, placing the event at "
+                f"{ratio:.4f} of the observed interval, not the actual elapsed "
+                f"times to the corrected timestamp."
             )
 
         elif calculation["method"] == "forward_extrapolation":

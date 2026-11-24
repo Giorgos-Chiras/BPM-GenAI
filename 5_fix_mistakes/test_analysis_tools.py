@@ -60,6 +60,14 @@ class AnalysisToolsTests(unittest.TestCase):
         self.assertEqual(correction["calculation"]["corrected_timestamp"], correction["event"]["corrected_timestamp"])
         json.dumps(result)
 
+    def test_interpolation_explains_duration_weights(self):
+        for approach, source in [("statistical", "historical median"), ("ml", "Random Forest")]:
+            correction = get_correction_explanation(approach, "Case_5")["corrections"][0]
+            explanation = correction["explanation"]
+            self.assertIn(source, explanation)
+            self.assertIn("interpolation weights", explanation)
+            self.assertIn("not the actual elapsed times", explanation)
+
     def test_ml_explanation(self):
         result = get_correction_explanation("ml", "Case_5")
         correction = result["corrections"][0]

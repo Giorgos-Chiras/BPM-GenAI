@@ -4,3 +4,10 @@ helper/__pycache__
 1_data_cleanup/__pycache__
 __pycache__/
 .env
+
+# Generated Question 5 model-usage and benchmark reports
+results/q5_llm_usage.csv
+results/q5_benchmark_*.json
+
+# Local rollback snapshots, not source files
+.claude_restore_backup/

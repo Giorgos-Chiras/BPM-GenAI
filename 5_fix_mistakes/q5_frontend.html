@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BPM-GenAI | Timestamp Assistant</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --ink:#182338; --sub:#66748a; --border:#e5eaf0; --blue:#205fc8; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:#f7f9fc; color:var(--ink); }
+    .layout { max-width:1010px; min-height:100dvh; margin:auto; padding:25px 24px; display:flex; flex-direction:column; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding-bottom:20px; border-bottom:1px solid var(--border); }
+    .brand { font-size:19px; font-weight:760; letter-spacing:-.6px; }
+    .brand span { color:var(--blue); }
+    .label { font-size:12px; text-transform:uppercase; letter-spacing:1px; font-weight:700; color:var(--sub); margin-bottom:6px; }
+    .controls { display:flex; gap:10px; align-items:center; }
+    select,button,textarea { font:inherit; }
+    select,button { background:white; color:var(--ink); border:1px solid #d7dfe9; border-radius:9px; padding:10px 13px; }
+    button { cursor:pointer; }
+    button:hover { border-color:#8fa9cd; }
+    button:disabled { opacity:.5; cursor:default; }
+    .intro { padding:24px 1px 14px; }
+    h1 { margin:0 0 8px; font-size:clamp(27px,4vw,34px); letter-spacing:-1.1px; }
+    .intro p { color:var(--sub); margin:0; font-size:14px; line-height:1.6; }
+    .examples { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; }
+    .examples button { text-align:left; font-size:13px; border-radius:12px; background:#fff; }
+    #chat { display:flex; flex-direction:column; gap:18px; flex:1; overflow-y:auto; min-height:270px; max-height:58vh; padding:18px 0 26px; }
+    .msg { max-width:92%; align-self:flex-start; }
+    .msg.user { align-self:flex-end; }
+    .who { font-size:11px; color:var(--sub); font-weight:700; margin-bottom:6px; text-transform:uppercase; letter-spacing:.6px; }
+    .bubble { background:white; border:1px solid var(--border); padding:13px 16px; border-radius:14px; line-height:1.6; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .user .bubble { background:#eaf2ff; border-color:#d9e6fd; }
+    .meta { font-size:11px; color:var(--sub); margin-top:7px; }
+    .composer { margin-top:auto; border:1px solid #dae2ee; border-radius:15px; background:#fff; padding:12px; box-shadow:0 12px 35px #1832520b; }
+    textarea { display:block; resize:vertical; width:100%; min-height:72px; max-height:170px; border:0; outline:0; color:var(--ink); padding:7px; }
+    .bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:5px 4px 0; }
+    .bottom span, footer { color:var(--sub); font-size:11px; }
+    .send { background:var(--blue); color:white; border-color:var(--blue); font-weight:650; padding:9px 20px; }
+    .send:hover { background:#164dba; }
+    footer { padding:17px 0 0; text-align:center; }
+    @media(max-width:650px) { .layout {padding:14px;} .intro{padding-top:20px;} #chat{min-height:230px;} .msg{max-width:100%;} }
+  </style>
+</head>
+<body>
+<main class="layout">
+  <header>
+    <div><div class="label">CSE 463 · Question 5</div><div class="brand">BPM-GenAI <span>Timestamp Assistant</span></div></div>
+    <div class="controls">
+      <select id="provider" aria-label="Choose AI model">
+        <option value="claude">Claude Haiku 5.5</option>
+        <option value="openai">OpenAI GPT-6 Luna</option>
+      </select>
+      <button id="reset">New chat</button>
+    </div>
+  </header>
+  <section class="intro">
+    <h1>Explore timestamp corrections</h1>
+    <p>Ask either model to execute Statistical Analysis or Random Forest Regression, inspect a case, or retrieve evaluation metrics.</p>
+    <div class="examples">
+      <button data-text="How many timestamp errors were detected?">Count timestamp errors</button>
+      <button data-text="Run the statistical correction on all cases. How many events were corrected?">Run Statistical</button>
+      <button data-text="Run Random Forest correction on all cases. How many events were corrected?">Run Random Forest</button>
+      <button data-text="Explain numerically how Statistical Analysis corrected Case_5.">Explain Case_5</button>
+      <button data-text="What are the MSE values for both approaches, and what was evaluated?">Compare MSE</button>
+    </div>
+  </section>
+  <div id="chat" aria-live="polite" aria-label="Conversation"></div>
+  <form class="composer" id="form">
+    <textarea id="question" placeholder="Ask about the insurance claims process..." maxlength="2000" required></textarea>
+    <div class="bottom"><span>Enter to send · Shift+Enter for new line · API calls may incur charges</span><button class="send" id="send">Send</button></div>
+  </form>
+  <footer>Timestamp estimates are not verified original values. Evaluation metrics use a separate controlled experiment.</footer>
+</main>
+<script>
+  const chat = document.getElementById('chat');
+  const form = document.getElementById('form');
+  const question = document.getElementById('question');
+  const provider = document.getElementById('provider');
+  const send = document.getElementById('send');
+  const reset = document.getElementById('reset');
+  let history = [];
+  let busy = false;
+
+  function addMessage(role, content, metadata='') {
+    const wrapper = document.createElement('div');
+    wrapper.className = `msg ${role}`;
+    const who = document.createElement('div');
+    who.className = 'who';
+    who.textContent = role === 'user' ? 'You' : 'Assistant';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = content; // Never render model-generated HTML.
+    wrapper.append(who, bubble);
+    if (metadata) { const meta = document.createElement('div'); meta.className='meta'; meta.textContent=metadata; wrapper.append(meta); }
+    chat.append(wrapper);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function newChat() { if (busy) return; history=[]; chat.replaceChildren(); question.focus(); }
+  reset.addEventListener('click', newChat);
+  provider.addEventListener('change', newChat);
+  document.querySelectorAll('[data-text]').forEach(button => button.addEventListener('click', () => { question.value = button.dataset.text; question.focus(); }));
+  question.addEventListener('keydown', event => { if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const text=question.value.trim();
+    if (busy || !text) return;
+    if (history.length >= 12) { addMessage('assistant','Start a new chat to continue.'); return; }
+    const user={role:'user',content:text};
+    const requestHistory=[...history,user];
+    addMessage('user',text);
+    question.value=''; busy=true; send.disabled=true; provider.disabled=true; reset.disabled=true;
+    try {
+      const response=await fetch('/api/q5/chat',{method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:provider.value,messages:requestHistory})});
+      const data=await response.json();
+      if (!response.ok) throw new Error(data.detail || 'The API request failed.');
+      history=[...requestHistory,{role:'assistant',content:data.reply}];
+      const tools=data.tools.map(tool => tool.name).join(', ') || 'No tools';
+      const meta=`${data.model} · ${tools} · ${data.seconds}s · ${data.input_tokens + data.output_tokens} tokens · est. $${data.estimated_cost_usd.toFixed(5)}`;
+      addMessage('assistant',data.reply,meta);
+    } catch(error) {
+      addMessage('assistant',`Request failed: ${error.message}`);
+      history=requestHistory.slice(0,-1); question.value=text;
+    } finally {
+      busy=false; send.disabled=false; provider.disabled=false; reset.disabled=false; question.focus();
+    }
+  });
+</script>
+</body>
+</html>

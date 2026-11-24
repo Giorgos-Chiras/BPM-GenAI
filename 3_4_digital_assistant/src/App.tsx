@@ -7,18 +7,23 @@ import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import './App.css'
 
+type ChatMode = 'general' | 'corrections'
+type Provider = 'openai' | 'claude'
+
 type Message = {
   id: string
   role: 'user' | 'assistant'
   content: string
 }
 
-type IconName = 'compose' | 'arrow' | 'sparkles' | 'copy' | 'check'
+type IconName = 'compose' | 'arrow' | 'sparkles' | 'activity' | 'arrowUpRight' | 'copy' | 'check'
 
 const icons: Record<IconName, ReactNode> = {
   compose: <><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="m14 5 3-3 5 5-3 3-7 7-5 1 1-5Z" /><path d="m14 5 5 5" /></>,
   arrow: <path d="M12 19V5m-6 6 6-6 6 6" />,
   sparkles: <><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" /><path d="m20 2 .5 1.5L22 4l-1.5.5L20 6l-.5-1.5L18 4l1.5-.5Z" /></>,
+  activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+  arrowUpRight: <path d="M7 17 17 7M8 7h9v9" />,
   copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4" /></>,
   check: <path d="m5 12 4 4L19 6" />,
 }
@@ -61,11 +66,28 @@ function CopyButton({ content }: { content: string }) {
   )
 }
 
+const suggestedQuestions: Record<ChatMode, string[]> = {
+  general: [
+    'Summarize the activities in Case_5.',
+    'How many claims are in the dataset?',
+    'Show the events handled by User_A.',
+    'Which activities have the longest average waiting times?',
+  ],
+  corrections: [
+    'How many timestamp errors were detected?',
+    'Correct Case_5 using Statistical Analysis.',
+    'Correct Case_5 using Random Forest.',
+    'Compare both correction methods for Case_5.',
+  ],
+}
+
 function App() {
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [isReplying, setIsReplying] = useState(false)
   const [chatError, setChatError] = useState('')
+  const [chatMode, setChatMode] = useState<ChatMode>('general')
+  const [provider, setProvider] = useState<Provider>('openai')
   const composerRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const activeRequest = useRef<AbortController | null>(null)
@@ -112,10 +134,12 @@ function App() {
     }, 900000)
 
     try {
-      const response = await fetch('/api/chat', {
+      const endpoint = chatMode === 'corrections' ? '/api/q5/chat' : '/api/chat'
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(chatMode === 'corrections' ? { provider } : {}),
           messages: conversation.map(({ role, content }) => ({ role, content })),
         }),
         signal: controller.signal,
@@ -176,7 +200,38 @@ function App() {
           <h1>BPM-GenAI <span>Assistant</span></h1>
         </div>
         <div className="header-actions">
-          <span className="model-badge"><span />OpenAI</span>
+          <div className="chat-controls">
+            <label className="sr-only" htmlFor="chat-mode">Assistant task</label>
+            <select
+              className="chat-select"
+              id="chat-mode"
+              value={chatMode}
+              onChange={(event) => {
+                setChatMode(event.target.value as ChatMode)
+                setProvider('openai')
+                newChat()
+              }}
+              aria-label="Assistant task"
+            >
+              <option value="general">General assistant</option>
+              <option value="corrections">Timestamp corrections</option>
+            </select>
+            <label className="sr-only" htmlFor="chat-provider">AI model</label>
+            <select
+              className="chat-select"
+              id="chat-provider"
+              value={provider}
+              disabled={chatMode === 'general'}
+              onChange={(event) => {
+                setProvider(event.target.value as Provider)
+                newChat()
+              }}
+              aria-label="AI model"
+            >
+              <option value="openai">GPT-6 Luna</option>
+              <option value="claude">Claude Haiku 5.5</option>
+            </select>
+          </div>
           <button className="new-chat" type="button" onClick={newChat}>
             <Icon name="compose" />
             <span>New Chat</span>
@@ -187,10 +242,26 @@ function App() {
       <div className="conversation-scroll" ref={scrollRef}>
         {messages.length === 0 ? (
           <section className="empty-state" aria-labelledby="welcome-heading">
-            <span className="welcome-mark"><Icon name="sparkles" /></span>
-            <p className="eyebrow">A little clarity for your workflow</p>
-            <h2 id="welcome-heading">What are we working on?</h2>
-            <p>Explore an idea, untangle a process, or start with a question.</p>
+            <span className="welcome-mark"><Icon name="activity" /></span>
+            <h2 id="welcome-heading">What would you like to analyze?</h2>
+            <p>Ask about claims, process activities, and timestamp corrections.</p>
+            <div className="suggestions">
+              <h3>Suggested questions</h3>
+              <div className="suggestions-grid">
+                {suggestedQuestions[chatMode].map((question) => (
+                  <button
+                    className="suggestion-card"
+                    key={question}
+                    type="button"
+                    disabled={isReplying}
+                    onClick={() => sendMessage(question)}
+                  >
+                    <span>{question}</span>
+                    <Icon name="arrowUpRight" />
+                  </button>
+                ))}
+              </div>
+            </div>
           </section>
         ) : (
           <section className="messages" aria-label="Chat conversation">
@@ -213,7 +284,10 @@ function App() {
             {isReplying && (
               <div className="message message-assistant" role="status">
                 <span className="assistant-avatar"><Icon name="sparkles" /></span>
-                <span className="thinking"><span /><span /><span /><span className="sr-only">Waiting for the assistant</span></span>
+                <span className="thinking">
+                  <span className="thinking-dots" aria-hidden="true"><span /><span /><span /></span>
+                  <span className="thinking-label">Generating response...</span>
+                </span>
               </div>
             )}
           </section>
@@ -224,7 +298,7 @@ function App() {
         {chatError && (
           <div className="chat-error" role="alert">
             <p>{chatError}</p>
-            <button type="button" onClick={() => { void requestReply(messages) }} disabled={isReplying}>Retry</button>
+            <button type="button" onClick={() => { void requestReply(messages) }} disabled={isReplying}>Try again</button>
           </div>
         )}
         <form className="composer" onSubmit={(event) => { event.preventDefault(); sendMessage(draft) }}>
@@ -237,7 +311,7 @@ function App() {
             </button>
           </div>
         </form>
-        <p className="composer-note">New Chat clears this conversation.</p>
+        <p className="composer-note">New Chat or changing selections clears this conversation.</p>
         <span className="sr-only" role="status">{isReplying ? 'Waiting for the assistant' : messages.at(-1)?.role === 'assistant' ? 'Assistant response ready' : ''}</span>
       </div>
     </main>
