@@ -1,0 +1,416 @@
+{
+  "experiment": "Independent controlled timestamp reconstruction",
+  "source": "Original insurance_claims_log.csv",
+  "seed": 42,
+  "damaged_case_count": 40,
+  "damaged_event_count": 40,
+  "damaged_cases": [
+    {
+      "event_id": 409,
+      "case_id": "Case_97",
+      "activity": "Close Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-12-06T15:47:00",
+      "damaged_timestamp": "2026-12-06T15"
+    },
+    {
+      "event_id": 74,
+      "case_id": "Case_19",
+      "activity": "Close Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-09-19T15:57:00",
+      "damaged_timestamp": "2026-09-19T15"
+    },
+    {
+      "event_id": 15,
+      "case_id": "Case_4",
+      "activity": "Register Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-09-04T09:42:00",
+      "damaged_timestamp": "2026-09-04T09"
+    },
+    {
+      "event_id": 175,
+      "case_id": "Case_44",
+      "activity": "Register Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-10-14T12:21:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 157,
+      "case_id": "Case_40",
+      "activity": "Evaluate Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-10-10T15:07:00",
+      "damaged_timestamp": "2026-10-10T15"
+    },
+    {
+      "event_id": 142,
+      "case_id": "Case_37",
+      "activity": "Evaluate Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-10-07T12:30:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 88,
+      "case_id": "Case_23",
+      "activity": "Approve Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-09-23T15:16:00",
+      "damaged_timestamp": "2026-09-23T13:57:00"
+    },
+    {
+      "event_id": 69,
+      "case_id": "Case_18",
+      "activity": "Close Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-09-18T14:10:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 347,
+      "case_id": "Case_83",
+      "activity": "Evaluate Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-11-22T15:02:00",
+      "damaged_timestamp": "2026-11-22T13:31:00"
+    },
+    {
+      "event_id": 58,
+      "case_id": "Case_15",
+      "activity": "Evaluate Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-09-15T14:28:00",
+      "damaged_timestamp": "2026-09-15T13:22:00"
+    },
+    {
+      "event_id": 270,
+      "case_id": "Case_64",
+      "activity": "Register Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-11-03T12:42:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 20,
+      "case_id": "Case_7",
+      "activity": "Register Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-09-07T10:48:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 412,
+      "case_id": "Case_98",
+      "activity": "Evaluate Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-12-07T14:35:00",
+      "damaged_timestamp": "2026-12-07T12:49:00"
+    },
+    {
+      "event_id": 377,
+      "case_id": "Case_90",
+      "activity": "Evaluate Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-11-29T13:19:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 138,
+      "case_id": "Case_36",
+      "activity": "Evaluate Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-10-06T14:16:00",
+      "damaged_timestamp": "2026-10-06T13:02:00"
+    },
+    {
+      "event_id": 147,
+      "case_id": "Case_38",
+      "activity": "Evaluate Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-10-08T14:33:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 320,
+      "case_id": "Case_76",
+      "activity": "Register Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-11-15T12:20:00",
+      "damaged_timestamp": "2026-11-15T12"
+    },
+    {
+      "event_id": 360,
+      "case_id": "Case_87",
+      "activity": "Register Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-11-26T11:38:00",
+      "damaged_timestamp": "2026-11-26T11"
+    },
+    {
+      "event_id": 128,
+      "case_id": "Case_33",
+      "activity": "Approve Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-10-03T17:09:00",
+      "damaged_timestamp": "2026-10-03T15:10:00"
+    },
+    {
+      "event_id": 267,
+      "case_id": "Case_63",
+      "activity": "Evaluate Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-11-02T15:21:00",
+      "damaged_timestamp": "2026-11-02T13:24:00"
+    },
+    {
+      "event_id": 399,
+      "case_id": "Case_95",
+      "activity": "Close Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-12-04T15:59:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 288,
+      "case_id": "Case_67",
+      "activity": "Approve Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-11-06T15:22:00",
+      "damaged_timestamp": "2026-11-06T13:37:00"
+    },
+    {
+      "event_id": 188,
+      "case_id": "Case_46",
+      "activity": "Approve Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-10-16T13:26:00",
+      "damaged_timestamp": "2026-10-16T12:43:00"
+    },
+    {
+      "event_id": 394,
+      "case_id": "Case_94",
+      "activity": "Close Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-12-03T17:33:00",
+      "damaged_timestamp": "2026-12-03T17"
+    },
+    {
+      "event_id": 257,
+      "case_id": "Case_61",
+      "activity": "Evaluate Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-10-31T13:19:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 275,
+      "case_id": "Case_65",
+      "activity": "Register Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-11-04T10:25:00",
+      "damaged_timestamp": "2026-11-04T10"
+    },
+    {
+      "event_id": 2,
+      "case_id": "Case_1",
+      "activity": "Evaluate Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-09-01T14:56:00",
+      "damaged_timestamp": "2026-09-01T14"
+    },
+    {
+      "event_id": 242,
+      "case_id": "Case_57",
+      "activity": "Evaluate Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-10-27T12:59:00",
+      "damaged_timestamp": "2026-10-27T10:54:00"
+    },
+    {
+      "event_id": 300,
+      "case_id": "Case_71",
+      "activity": "Register Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-11-10T13:00:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 54,
+      "case_id": "Case_14",
+      "activity": "Close Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-09-14T14:59:00",
+      "damaged_timestamp": "2026-09-14T14"
+    },
+    {
+      "event_id": 223,
+      "case_id": "Case_53",
+      "activity": "Approve Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-10-23T14:10:00",
+      "damaged_timestamp": "2026-10-23T13:25:00"
+    },
+    {
+      "event_id": 353,
+      "case_id": "Case_85",
+      "activity": "Approve Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-11-24T14:28:00",
+      "damaged_timestamp": "2026-11-24T13:03:00"
+    },
+    {
+      "event_id": 109,
+      "case_id": "Case_27",
+      "activity": "Close Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-09-27T16:23:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 308,
+      "case_id": "Case_72",
+      "activity": "Approve Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-11-11T13:17:00",
+      "damaged_timestamp": "2026-11-11T12:04:00"
+    },
+    {
+      "event_id": 47,
+      "case_id": "Case_12",
+      "activity": "Evaluate Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-09-12T14:04:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 385,
+      "case_id": "Case_92",
+      "activity": "Register Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-12-01T09:44:00",
+      "damaged_timestamp": "2026-12-01T09"
+    },
+    {
+      "event_id": 317,
+      "case_id": "Case_74",
+      "activity": "Evaluate Claim",
+      "issue_type": "out_of_order",
+      "true_timestamp": "2026-11-13T13:46:00",
+      "damaged_timestamp": "2026-11-13T11:47:00"
+    },
+    {
+      "event_id": 264,
+      "case_id": "Case_62",
+      "activity": "Close Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-11-01T16:38:00",
+      "damaged_timestamp": "2026-11-01T16"
+    },
+    {
+      "event_id": 32,
+      "case_id": "Case_9",
+      "activity": "Evaluate Claim",
+      "issue_type": "missing",
+      "true_timestamp": "2026-09-09T13:28:00",
+      "damaged_timestamp": null
+    },
+    {
+      "event_id": 25,
+      "case_id": "Case_8",
+      "activity": "Register Claim",
+      "issue_type": "truncated",
+      "true_timestamp": "2026-09-08T10:41:00",
+      "damaged_timestamp": "2026-09-08T10"
+    }
+  ],
+  "methods": [
+    "statistical",
+    "ml"
+  ],
+  "method_runtime_seconds": {
+    "statistical": 0.548701,
+    "ml": 2.024101
+  },
+  "metrics": [
+    {
+      "approach": "statistical",
+      "issue_type": "overall",
+      "count": 40,
+      "mae_minutes": 16.275,
+      "mse_minutes_squared": 386.4435,
+      "rmse_minutes": 19.6582,
+      "detection_accuracy": 1.0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "detection_f1": 1.0
+    },
+    {
+      "approach": "statistical",
+      "issue_type": "missing",
+      "count": 13,
+      "mae_minutes": 16.9269,
+      "mse_minutes_squared": 415.2069,
+      "rmse_minutes": 20.3766
+    },
+    {
+      "approach": "statistical",
+      "issue_type": "truncated",
+      "count": 13,
+      "mae_minutes": 12.5077,
+      "mse_minutes_squared": 257.0662,
+      "rmse_minutes": 16.0333
+    },
+    {
+      "approach": "statistical",
+      "issue_type": "out_of_order",
+      "count": 14,
+      "mae_minutes": 19.1679,
+      "mse_minutes_squared": 479.8707,
+      "rmse_minutes": 21.906
+    },
+    {
+      "approach": "ml",
+      "issue_type": "overall",
+      "count": 40,
+      "mae_minutes": 16.5567,
+      "mse_minutes_squared": 385.3638,
+      "rmse_minutes": 19.6307,
+      "detection_accuracy": 1.0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "detection_f1": 1.0
+    },
+    {
+      "approach": "ml",
+      "issue_type": "missing",
+      "count": 13,
+      "mae_minutes": 14.3103,
+      "mse_minutes_squared": 282.6699,
+      "rmse_minutes": 16.8128
+    },
+    {
+      "approach": "ml",
+      "issue_type": "truncated",
+      "count": 13,
+      "mae_minutes": 17.6949,
+      "mse_minutes_squared": 454.55,
+      "rmse_minutes": 21.3202
+    },
+    {
+      "approach": "ml",
+      "issue_type": "out_of_order",
+      "count": 14,
+      "mae_minutes": 17.5857,
+      "mse_minutes_squared": 416.4779,
+      "rmse_minutes": 20.4078
+    }
+  ],
+  "limitations": [
+    "The source log is synthetic.",
+    "Damaged timestamps were generated from known original timestamps.",
+    "The 15 pre-existing damaged timestamps are not used as ground truth."
+  ]
+}
