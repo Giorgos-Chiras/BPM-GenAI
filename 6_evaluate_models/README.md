@@ -32,14 +32,7 @@ The 26-scenario limit is the full independent benchmark. Each scenario is repeat
 times. A repeat includes the scenario's complete turn sequence.
 
 After a live or dry run, the runner creates a compact report at
-`results/evaluate_data/q6_results.json`. It contains only:
-
-- Overall Statistical and Random Forest reconstruction metrics
-- The 2×2 tool-match table
-- One entry per scenario, repeat, provider, and approach
-- Reply text
-- Latency, tokens, and estimated cost
-- Manual-review fields when present
+`results/evaluate_data/q6_results.json`.
 
 ## Reviewing responses
 
