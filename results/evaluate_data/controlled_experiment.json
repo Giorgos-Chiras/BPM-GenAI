@@ -331,8 +331,8 @@
     "ml"
   ],
   "method_runtime_seconds": {
-    "statistical": 0.548701,
-    "ml": 2.024101
+    "statistical": 0.626211,
+    "ml": 2.755826
   },
   "metrics": [
     {

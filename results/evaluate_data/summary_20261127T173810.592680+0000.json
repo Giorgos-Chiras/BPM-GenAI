@@ -1,6 +1,6 @@
 {
   "run": {
-    "timestamp_utc": "2026-11-26T23:42:42.715541+00:00",
+    "timestamp_utc": "2026-11-27T17:38:10.592680+00:00",
     "providers": [
       "openai",
       "claude"
@@ -8,7 +8,7 @@
     "scenario_selection": "full",
     "scenario_count": 26,
     "repeats": 3,
-    "ground_truth": "LLM answer review is manual; the independent controlled experiment uses known timestamps deliberately damaged by this runner.",
+    "ground_truth": "LLM hallucination review is manual; the independent controlled experiment uses known timestamps deliberately damaged by this runner.",
     "execution": {
       "controlled_dataset": "Created 40 damaged cases from a fresh copy of the original CSV.",
       "timestamp_methods": "Ran the exact Q5 statistical_analysis.py and machine_learning.py implementations in isolated temporary workspaces.",
@@ -348,8 +348,8 @@
       "ml"
     ],
     "method_runtime_seconds": {
-      "statistical": 0.548701,
-      "ml": 2.024101
+      "statistical": 0.626211,
+      "ml": 2.755826
     },
     "metrics": [
       {
@@ -432,62 +432,68 @@
     ]
   },
   "method_runtime_seconds": {
-    "statistical": 0.548701,
-    "ml": 2.024101
+    "statistical": 0.626211,
+    "ml": 2.755826
   },
   "llm_results": {
     "openai/statistical": {
       "count": 36,
       "answer_correct": 0.6666666666666666,
-      "tool_match": 0.8611111111111112,
-      "numeric_correct": 0.6944444444444444,
-      "context_correct": 0.8611111111111112,
-      "hallucination": 0.05555555555555555,
+      "tool_match": 0.9444444444444444,
+      "exact_tool_match": 0.9166666666666666,
+      "numeric_correct": 0.8611111111111112,
+      "context_correct": 1.0,
+      "hallucination": null,
       "unsupported_claim": 0.0
     },
     "openai/ml": {
       "count": 36,
-      "answer_correct": 0.6388888888888888,
-      "tool_match": 0.8611111111111112,
-      "numeric_correct": 0.6388888888888888,
-      "context_correct": 0.8611111111111112,
-      "hallucination": 0.05555555555555555,
+      "answer_correct": 0.75,
+      "tool_match": 0.9166666666666666,
+      "exact_tool_match": 0.8333333333333334,
+      "numeric_correct": 0.8611111111111112,
+      "context_correct": 1.0,
+      "hallucination": null,
       "unsupported_claim": 0.0
     },
     "openai/neutral": {
       "count": 12,
-      "answer_correct": 0.3333333333333333,
+      "answer_correct": 0.5833333333333334,
       "tool_match": 1.0,
-      "numeric_correct": 0.3333333333333333,
+      "exact_tool_match": 1.0,
+      "numeric_correct": 0.75,
       "context_correct": 1.0,
-      "hallucination": 0.0,
+      "hallucination": null,
       "unsupported_claim": 0.0
     },
     "claude/statistical": {
       "count": 36,
-      "answer_correct": 0.4444444444444444,
-      "tool_match": 0.6666666666666666,
-      "numeric_correct": 0.5277777777777778,
-      "context_correct": 0.6666666666666666,
-      "hallucination": 0.08333333333333333,
+      "answer_correct": 0.7777777777777778,
+      "tool_match": 0.9444444444444444,
+      "exact_tool_match": 0.6111111111111112,
+      "numeric_correct": 0.9444444444444444,
+      "context_correct": 1.0,
+      "hallucination": null,
       "unsupported_claim": 0.0
     },
     "claude/ml": {
       "count": 36,
-      "answer_correct": 0.5,
-      "tool_match": 0.7222222222222222,
-      "numeric_correct": 0.6388888888888888,
-      "context_correct": 0.7222222222222222,
-      "hallucination": 0.05555555555555555,
+      "answer_correct": 0.8333333333333334,
+      "tool_match": 0.9166666666666666,
+      "exact_tool_match": 0.7222222222222222,
+      "numeric_correct": 0.9166666666666666,
+      "context_correct": 1.0,
+      "hallucination": null,
       "unsupported_claim": 0.0
     },
     "claude/neutral": {
       "count": 12,
-      "answer_correct": 0.25,
+      "answer_correct": 0.5,
       "tool_match": 1.0,
-      "numeric_correct": 0.25,
+      "exact_tool_match": 1.0,
+      "numeric_correct": 0.9166666666666666,
       "context_correct": 1.0,
-      "hallucination": 0.0,
+      "hallucination": null,
       "unsupported_claim": 0.0
     }
   }

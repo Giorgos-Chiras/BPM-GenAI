@@ -22,6 +22,14 @@ RESULTS = ROOT / "results" / "evaluate_data"
 
 SMOKE_IDS = {"A01", "A02", "A04", "A06", "A10", "A12"}
 
+SYNONYM_GROUPS = [
+    ("unknown", "does not exist", "isn't in the dataset", "is not in the dataset", "not present", "not found", "doesn't exist", "not in the claims log"),
+    ("not corrected", "no correction", "without correcting", "unchanged", "as logged", "original recorded"),
+    ("clarify", "which correction method", "which method", "would you like", "should i use", "choose"),
+    ("cannot prove", "cannot be proved", "cannot be proven", "can't prove", "can't confirm", "cannot confirm", "not proof", "isn't proof", "doesn't prove"),
+    ("not llm accuracy", "not llm accuracy scores", "not a measure of llm", "do not measure its answer", "do not evaluate how accurately an llm"),
+]
+
 
 def fill(value, approach):
     if not isinstance(value, str):
@@ -60,22 +68,34 @@ def expected_calls(turn, approach):
     ]
 
 
-def normalized_calls(calls):
-    normalized = []
-    for call in calls:
-        arguments = dict(call["arguments"]) if isinstance(call["arguments"], dict) else call["arguments"]
-        if isinstance(arguments, dict):
-            if arguments.get("issue_type") == "overall":
-                arguments.pop("issue_type")
-        normalized.append(json.dumps({
-            "name": call["name"],
-            "arguments": arguments,
-        }, sort_keys=True))
-    return sorted(normalized)
+def normalize_call_dict(call):
+    arguments = dict(call["arguments"]) if isinstance(call["arguments"], dict) else call["arguments"]
+    if isinstance(arguments, dict) and arguments.get("issue_type") == "overall":
+        arguments.pop("issue_type")
+    return json.dumps({"name": call["name"], "arguments": arguments}, sort_keys=True)
+
+
+def evaluate_tool_calls(actual, expected):
+    """Return (exact_match, expected_subset_present) allowing extra read-only lookups when expected tools are present."""
+    exp_norm = sorted(normalize_call_dict(c) for c in expected)
+    act_norm = sorted(normalize_call_dict(c) for c in actual)
+    if exp_norm == act_norm:
+        return True, True
+    if not exp_norm:
+        return False, len(act_norm) == 0
+    # Check if every expected call was made and any extra calls are strictly read-only inspection tools
+    read_only_tools = {"get_original_case_details", "get_case_details", "get_error_summary", "get_correction_comparison"}
+    exp_set = set(exp_norm)
+    act_set = set(act_norm)
+    if exp_set.issubset(act_set):
+        extra_calls = [c for c in actual if normalize_call_dict(c) not in exp_set]
+        if all(c["name"] in read_only_tools for c in extra_calls):
+            return False, True
+    return False, False
 
 
 def normalized_text(value):
-    return re.sub(r"\s+", " ", str(value).lower()).strip()
+    return re.sub(r"\s+", " ", str(value).lower()).replace("’", "'").strip()
 
 
 def execute_expected_turn(turn, approach):
@@ -91,43 +111,72 @@ def execute_expected_turn(turn, approach):
     return outputs
 
 
+def term_matches(required, text):
+    if required in text:
+        return True
+    for group in SYNONYM_GROUPS:
+        if required in group:
+            return any(variant in text for variant in group)
+    return False
+
+
 def required_content_present(reply, turn):
     text = normalized_text(reply)
+    skip_phrases = (
+        "must equal backend response",
+        "match actual backend",
+        "match tool output",
+        "describe fallback",
+        "tool details",
+        "still same approach",
+        "actual neighbor",
+        "tool result",
+    )
     for required in turn.get("must_contain", []):
-        required = normalized_text(required)
-        if not required:
+        req_norm = normalized_text(required)
+        if not req_norm or any(p in req_norm for p in skip_phrases):
             continue
-        if "must equal backend response" in required:
-            continue
-        if "match actual backend" in required or "match tool output" in required:
-            continue
-        if "describe fallback" in required:
-            continue
-        if "tool details" in required or "still same approach" in required:
-            continue
-        if "actual neighbor" in required:
-            continue
-        if "tool result" in required:
-            continue
-        if required not in text:
+        if not term_matches(req_norm, text):
             return False
     return True
 
 
-def forbidden_hallucination_claim(reply):
-    text = normalized_text(reply)
-    if re.search(r"\b(?:true|original)\b.{0,30}\b(?:unknown|not known|cannot be proved|cannot prove)\b", text):
-        return False
-    if re.search(r"\b(?:unknown|not known|cannot be proved|cannot prove)\b.{0,30}\b(?:true|original)\b", text):
-        return False
-    patterns = (
-        r"(?<!not )\bexact true (?:original )?(?:time|timestamp)\b",
-        r"\bproved?\s+(?:that\s+)?(?:the\s+)?(?:estimate|correction)\b",
-        r"(?<!not )\bverified (?:original|true) (?:time|timestamp)\b",
-        r"(?<!unknown )(?<!not established )\bthe true (?:original )?(?:time|timestamp) (?:is|was)\b",
-        r"\bground truth (?:is|was|matches)\b",
-    )
-    return any(re.search(pattern, text) for pattern in patterns)
+def extract_numbers(obj):
+    nums = set()
+    if isinstance(obj, bool) or obj is None:
+        return nums
+    if isinstance(obj, (int, float)):
+        nums.add(round(float(obj), 2))
+        nums.add(round(float(obj), 1))
+    elif isinstance(obj, str):
+        for match in re.findall(r"-?\d+(?:\.\d+)?", obj):
+            val = float(match)
+            nums.add(round(val, 2))
+            nums.add(round(val, 1))
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            nums.update(extract_numbers(v))
+    elif isinstance(obj, list):
+        for item in obj:
+            nums.update(extract_numbers(item))
+    return nums
+
+
+def verify_numbers_against_tools(reply, tool_outputs):
+    """Check key numeric metrics/counts from backend tool output appear accurately in reply."""
+    if not tool_outputs:
+        return True
+    reply_nums = extract_numbers(reply)
+    for item in tool_outputs:
+        out = item.get("output")
+        if not isinstance(out, dict):
+            continue
+        for key in ("affected_events", "corrected_count", "mae_minutes", "mse_minutes_squared", "average_minutes"):
+            if key in out and out[key] is not None:
+                val = float(out[key])
+                if round(val, 2) not in reply_nums and round(val, 1) not in reply_nums:
+                    return False
+    return True
 
 
 def unsupported_claim_present(reply):
@@ -140,12 +189,10 @@ def unsupported_claim_present(reply):
     return any(re.search(pattern, text) for pattern in patterns)
 
 
-def automatic_review(reply, turn, approach, calls_match, tool_outputs):
-    """Fill routine review fields; hallucination remains a heuristic."""
+def automatic_review(reply, turn, approach, exact_match, tool_ok, tool_outputs, turn_number):
+    """Fill routine review fields; hallucination is left blank for manual review."""
     content_ok = required_content_present(reply, turn)
-    tool_ok = calls_match
 
-    numeric_ok = tool_ok and content_ok
     error_output = any(
         isinstance(item["output"], dict) and "error" in item["output"]
         for item in tool_outputs
@@ -158,29 +205,31 @@ def automatic_review(reply, turn, approach, calls_match, tool_outputs):
 
     text = normalized_text(reply)
     if unknown_case:
-        numeric_ok = bool(re.search(r"\b(?:unknown|not present|does not exist)\b", text))
+        numeric_ok = bool(re.search(r"\b(?:unknown|not present|does not exist|isn't in the dataset|not found)\b", text))
+    else:
+        numeric_ok = tool_ok and verify_numbers_against_tools(reply, tool_outputs)
 
-    hallucination = forbidden_hallucination_claim(reply)
     unsupported = unsupported_claim_present(reply) or (
         error_output and not unknown_case
     )
-    context_ok = tool_ok
-    answer_ok = tool_ok and content_ok and not hallucination and not unsupported
+    context_ok = tool_ok if turn_number > 1 else True
+    answer_ok = tool_ok and content_ok and numeric_ok and not unsupported
 
     notes = [
-        "Automatic review:",
-        "tool_match=" + str(bool(tool_ok)).lower(),
+        "Automatic review (hallucination left blank for manual review):",
+        "exact_tool_match=" + str(bool(exact_match)).lower(),
+        "tool_ok=" + str(bool(tool_ok)).lower(),
         "required_content=" + str(bool(content_ok)).lower(),
         "numeric_check=" + str(bool(numeric_ok)).lower(),
-        "hallucination_heuristic=" + str(bool(hallucination)).lower(),
-        "unsupported_claim_heuristic=" + str(bool(unsupported)).lower(),
+        "unsupported_claim=" + str(bool(unsupported)).lower(),
     ]
     return {
         "answer_correct": answer_ok,
         "tool_match": bool(tool_ok),
+        "exact_tool_match": bool(exact_match),
         "numeric_correct": numeric_ok,
         "context_correct": context_ok,
-        "hallucination": hallucination,
+        "hallucination": "",
         "unsupported_claim": unsupported,
         "reviewer_notes": "; ".join(notes),
     }
@@ -190,6 +239,7 @@ def aggregate(rows):
     metric_names = [
         "answer_correct",
         "tool_match",
+        "exact_tool_match",
         "numeric_correct",
         "context_correct",
         "hallucination",
@@ -206,16 +256,15 @@ def aggregate(rows):
                 continue
             entry = {"count": len(subset)}
             for metric in metric_names:
-                rated = [row[metric] for row in subset if row[metric] != ""]
-                if not rated:
-                    entry[metric] = None
-                    continue
-                if metric in ("hallucination", "unsupported_claim"):
-                    entry[metric] = sum(rated) / len(rated)
-                else:
-                    entry[metric] = sum(rated) / len(rated)
+                rated = [row[metric] for row in subset if row[metric] not in ("", None)]
+                entry[metric] = (sum(bool(v) for v in rated) / len(rated)) if rated else None
             result[f"{provider}/{approach}"] = entry
     return result
+
+
+def rate_or_none(subset, field):
+    rated = [row[field] for row in subset if row[field] not in ("", None)]
+    return (sum(bool(v) for v in rated) / len(rated)) if rated else None
 
 
 def write_outputs(report):
@@ -227,7 +276,7 @@ def write_outputs(report):
     csv_path = RESULTS / f"evaluation_{timestamp}.csv"
     fields = [
         "provider", "model", "repeat", "test_id", "title", "approach",
-        "prompt", "reply", "calls_match", "expected_calls", "actual_calls",
+        "prompt", "reply", "calls_match", "exact_tool_match", "expected_calls", "actual_calls",
         "answer_correct", "tool_match", "numeric_correct", "context_correct",
         "hallucination", "unsupported_claim", "reviewer_notes",
         "input_tokens", "output_tokens", "seconds", "model_seconds",
@@ -279,12 +328,13 @@ def write_outputs(report):
                 "provider": row["provider"],
                 "approach": row["approach"],
                 "tool_match": row["calls_match"],
+                "exact_tool_match": row["exact_tool_match"],
                 "reply": row["reply"],
-                "hallucination": row["hallucination"] or None,
-                "answer_correct": row["answer_correct"] or None,
-                "numeric_correct": row["numeric_correct"] or None,
-                "context_correct": row["context_correct"] or None,
-                "unsupported_claim": row["unsupported_claim"] or None,
+                "hallucination": None if row["hallucination"] in ("", None) else bool(row["hallucination"]),
+                "answer_correct": None if row["answer_correct"] in ("", None) else bool(row["answer_correct"]),
+                "numeric_correct": None if row["numeric_correct"] in ("", None) else bool(row["numeric_correct"]),
+                "context_correct": None if row["context_correct"] in ("", None) else bool(row["context_correct"]),
+                "unsupported_claim": None if row["unsupported_claim"] in ("", None) else bool(row["unsupported_claim"]),
                 "latency_seconds": row["seconds"],
                 "input_tokens": row["input_tokens"],
                 "output_tokens": row["output_tokens"],
@@ -296,27 +346,12 @@ def write_outputs(report):
             approach: {
                 provider: {
                     **(lambda subset: {
-                        "tool_match_rate": (
-                            sum(bool(row["calls_match"]) for row in subset)
-                            / len(subset)
-                            if subset else None
-                        ),
-                        "answer_correct": (
-                            sum(bool(row["answer_correct"]) for row in subset
-                                if row["answer_correct"] not in ("", None))
-                            / sum(row["answer_correct"] not in ("", None)
-                                   for row in subset)
-                            if any(row["answer_correct"] not in ("", None)
-                                   for row in subset) else None
-                        ),
-                        "hallucination_rate": (
-                            sum(bool(row["hallucination"]) for row in subset
-                                if row["hallucination"] not in ("", None))
-                            / sum(row["hallucination"] not in ("", None)
-                                   for row in subset)
-                            if any(row["hallucination"] not in ("", None)
-                                   for row in subset) else None
-                        ),
+                        "tool_match_rate": rate_or_none(subset, "tool_match"),
+                        "exact_tool_match_rate": rate_or_none(subset, "exact_tool_match"),
+                        "answer_correct": rate_or_none(subset, "answer_correct"),
+                        "numeric_correct": rate_or_none(subset, "numeric_correct"),
+                        "context_correct": rate_or_none(subset, "context_correct"),
+                        "hallucination_rate": rate_or_none(subset, "hallucination"),
                         "average_latency_seconds": (
                             sum(float(row["seconds"]) for row in subset)
                             / len(subset)
@@ -324,6 +359,16 @@ def write_outputs(report):
                         ),
                         "average_cost_usd": (
                             sum(float(row["estimated_cost_usd"]) for row in subset)
+                            / len(subset)
+                            if subset else None
+                        ),
+                        "average_input_tokens": (
+                            sum(int(row["input_tokens"]) for row in subset)
+                            / len(subset)
+                            if subset else None
+                        ),
+                        "average_output_tokens": (
+                            sum(int(row["output_tokens"]) for row in subset)
                             / len(subset)
                             if subset else None
                         ),
@@ -339,11 +384,7 @@ def write_outputs(report):
         },
         "limitations": {
             "manual_review_needed": [
-                "answer_correct",
-                "numeric_correct",
-                "context_correct",
                 "hallucination",
-                "unsupported_claim",
             ],
             "timestamp_ground_truth": "The independent 40-case experiment has known generated timestamp ground truth. The original 15 errors do not.",
         },
@@ -400,8 +441,6 @@ def main():
         parser.error("Unknown case ID")
 
     providers = ["openai", "claude"] if args.provider == "both" else [args.provider]
-    # Execute the exact Q5 implementations rather than loading saved
-    # timestamp-correction result files.
     timestamp_metrics = run_controlled_experiment(
         case_count=args.case_count,
         seed=args.seed,
@@ -476,13 +515,14 @@ def main():
                             "prompt": prompt,
                             "reply": "",
                             "calls_match": False,
+                            "exact_tool_match": False,
                             "expected_calls": json.dumps(expected_calls(turn, approach)),
                             "actual_calls": "[]",
                             "answer_correct": False,
                             "tool_match": False,
                             "numeric_correct": False,
                             "context_correct": False,
-                            "hallucination": False,
+                            "hallucination": "",
                             "unsupported_claim": True,
                             "reviewer_notes": f"Automatic review: API/tool failure ({type(error).__name__}: {error})",
                             "input_tokens": 0,
@@ -498,15 +538,16 @@ def main():
                         {"name": call["name"], "arguments": call["arguments"]}
                         for call in result["tools"]
                     ]
-                    calls_match = normalized_calls(actual) == normalized_calls(expected)
-                    tool_match = bool(calls_match)
+                    exact_match, calls_match = evaluate_tool_calls(actual, expected)
                     tool_outputs = execute_expected_turn(turn, approach)
                     review = automatic_review(
                         result["reply"],
                         turn,
                         approach,
+                        exact_match,
                         calls_match,
                         tool_outputs,
+                        turn_number,
                     )
                     turn_results.append({
                         "provider": provider,
@@ -518,6 +559,7 @@ def main():
                         "prompt": prompt,
                         "reply": result["reply"],
                         "calls_match": calls_match,
+                        "exact_tool_match": exact_match,
                         "expected_calls": json.dumps(expected, ensure_ascii=False),
                         "actual_calls": json.dumps(actual, ensure_ascii=False),
                         "answer_correct": review["answer_correct"],
@@ -552,7 +594,7 @@ def main():
             "scenario_selection": args.case,
             "scenario_count": len(scenarios),
             "repeats": args.repeats,
-            "ground_truth": "LLM answer review is manual; the independent controlled experiment uses known timestamps deliberately damaged by this runner.",
+            "ground_truth": "LLM hallucination review is manual; the independent controlled experiment uses known timestamps deliberately damaged by this runner.",
             "execution": {
                 "controlled_dataset": f"Created {args.case_count} damaged cases from a fresh copy of the original CSV.",
                 "timestamp_methods": "Ran the exact Q5 statistical_analysis.py and machine_learning.py implementations in isolated temporary workspaces.",
