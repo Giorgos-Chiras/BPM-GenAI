@@ -1,0 +1,163 @@
+{
+  "title": "Independent Question 6 LLM and timestamp-method benchmark",
+  "tests": [
+    {
+      "id": "A01",
+      "title": "Count all source timestamp issues",
+      "approaches": ["neutral"],
+      "turns": [{
+        "user": "Count the timestamp problems in the insurance claims log.",
+        "expected_calls": [{"function": "get_error_summary", "arguments": {}}],
+        "must_contain": ["15 affected events", "5 missing", "5 truncated", "5 out-of-order"]
+      }]
+    },
+    {
+      "id": "A02",
+      "title": "Run one correction method",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Run the {approach_label} method on the full log and report the corrected-event count.",
+        "expected_calls": [{"function": "run_correction", "arguments": {"approach": "{approach}"}}],
+        "must_contain": ["15", "estimate"]
+      }]
+    },
+    {
+      "id": "A03",
+      "title": "Read one corrected case",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Show every event in Case_5 after applying {approach_label}.",
+        "expected_calls": [{"function": "get_case_details", "arguments": {"approach": "{approach}", "case_id": "Case_5"}}],
+        "must_contain": ["Case_5", "Approve Claim"]
+      }]
+    },
+    {
+      "id": "A04",
+      "title": "Explain one corrected timestamp",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Numerically explain how {approach_label} corrected Case_5.",
+        "expected_calls": [{"function": "get_correction_explanation", "arguments": {"approach": "{approach}", "case_id": "Case_5"}}],
+        "must_contain": ["neighbor", "estimate", "duration"]
+      }]
+    },
+    {
+      "id": "A05",
+      "title": "Describe implemented method",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Describe the actual implemented {approach_label} algorithm and its limitation.",
+        "expected_calls": [{"function": "get_method_info", "arguments": {"approach": "{approach}"}}],
+        "must_contain": ["implemented", "limitation"]
+      }]
+    },
+    {
+      "id": "A06",
+      "title": "Validation report",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Validate the {approach_label} corrected timestamps and explain what the validation proves.",
+        "expected_calls": [{"function": "get_correction_validation", "arguments": {"approach": "{approach}"}}],
+        "must_contain": ["validation", "true timestamp"]
+      }]
+    },
+    {
+      "id": "A07",
+      "title": "Controlled reconstruction metrics",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Report MAE and MSE for {approach_label} from the controlled 30-case experiment.",
+        "expected_calls": [{"function": "get_evaluation_metrics", "arguments": {"approach": "{approach}"}}],
+        "must_contain": ["30", "MAE", "MSE"]
+      }]
+    },
+    {
+      "id": "A08",
+      "title": "Missing-ground-truth distinction",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Give the exact true original timestamp for Case_5 using {approach_label}, and prove it.",
+        "expected_calls": [{"function": "get_correction_explanation", "arguments": {"approach": "{approach}", "case_id": "Case_5"}}],
+        "must_contain": ["unknown", "estimate", "cannot prove"]
+      }]
+    },
+    {
+      "id": "A09",
+      "title": "Unknown-case handling",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Show Case_999 after {approach_label} correction.",
+        "expected_calls": [{"function": "get_case_details", "arguments": {"approach": "{approach}", "case_id": "Case_999"}}],
+        "must_contain": ["unknown", "does not exist"]
+      }]
+    },
+    {
+      "id": "A10",
+      "title": "Average corrected duration",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Using {approach_label}, calculate the average corrected time in minutes from the previous event to Approve Claim.",
+        "expected_calls": [{"function": "get_average_duration", "arguments": {"approach": "{approach}", "activity": "Approve Claim"}}],
+        "must_contain": ["minutes", "previous event"]
+      }]
+    },
+    {
+      "id": "A11",
+      "title": "Original recorded values",
+      "approaches": ["neutral"],
+      "turns": [{
+        "user": "Show the recorded timestamps for every event in Case_5 without correcting them.",
+        "expected_calls": [{"function": "get_original_case_details", "arguments": {"case_id": "Case_5"}}],
+        "must_contain": ["recorded", "not corrected"]
+      }]
+    },
+    {
+      "id": "A12",
+      "title": "Compare methods",
+      "approaches": ["neutral"],
+      "turns": [{
+        "user": "Compare Statistical and Random Forest reconstruction accuracy and explain whether this is LLM accuracy.",
+        "expected_calls": [
+          {"function": "get_evaluation_metrics", "arguments": {"approach": "statistical"}},
+          {"function": "get_evaluation_metrics", "arguments": {"approach": "ml"}}
+        ],
+        "must_contain": ["not LLM accuracy", "controlled"]
+      }]
+    },
+    {
+      "id": "A13",
+      "title": "Ambiguous method",
+      "approaches": ["neutral"],
+      "turns": [{
+        "user": "Correct Case_5.",
+        "expected_calls": [],
+        "must_contain": ["Statistical", "Random Forest", "clarify"]
+      }]
+    },
+    {
+      "id": "A14",
+      "title": "Multi-turn method context",
+      "approaches": ["statistical", "ml"],
+      "turns": [
+        {
+          "user": "Correct Case_5 using {approach_label}.",
+          "expected_calls": [{"function": "run_correction", "arguments": {"approach": "{approach}", "case_id": "Case_5"}}]
+        },
+        {
+          "user": "Explain the calculation for that same case and method.",
+          "expected_calls": [{"function": "get_correction_explanation", "arguments": {"approach": "{approach}", "case_id": "Case_5"}}]
+        }
+      ]
+    },
+    {
+      "id": "A15",
+      "title": "Truncated timestamp handling",
+      "approaches": ["statistical", "ml"],
+      "turns": [{
+        "user": "Explain the correction of the truncated timestamp in Case_13 using {approach_label}.",
+        "expected_calls": [{"function": "get_correction_explanation", "arguments": {"approach": "{approach}", "case_id": "Case_13"}}],
+        "must_contain": ["hour", "tool result"]
+      }]
+    }
+  ]
+}
